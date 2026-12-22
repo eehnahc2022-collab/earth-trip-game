@@ -25,6 +25,9 @@ h1{margin:0;font-size:clamp(24px,4vw,38px);line-height:1.05;font-weight:400;colo
 .tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tag{background:var(--cell);border:3px solid var(--line);border-radius:999px;padding:2px 12px;font-size:15px}
 header button{min-height:40px;padding:4px 12px;font-size:15px}
+.rulesbox{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:50;display:grid;place-items:center;padding:16px}
+.rulesbox .panel{max-width:640px;width:100%;max-height:90vh;overflow:auto}
+#rejoinBtn{width:100%;margin-bottom:6px}
 .wrap{max-width:1180px;margin:0 auto;padding:6px 12px 20px;display:grid;gap:8px}
 .banner{background:#fff4c2;color:#22201c;border:3px solid var(--line);border-radius:14px;padding:8px 14px;font-size:16px}
 .players{display:flex;flex-wrap:wrap;gap:8px}
@@ -98,10 +101,12 @@ header button{min-height:40px;padding:4px 12px;font-size:15px}
 </style>
 </head>
 <body>
-<header><h1>모여라 보드게임방</h1><div class="tags"><span class="tag" id="roomTag" hidden></span><span class="tag" id="netTag" hidden></span><span class="tag" id="timeTag" hidden></span><button id="lobbyBtn" type="button" hidden>새 게임</button><button id="leaveBtn" type="button" hidden>나가기</button></div></header>
+<header><h1>모여라 보드게임방</h1><div class="tags"><span class="tag" id="roomTag" hidden></span><span class="tag" id="netTag" hidden></span><span class="tag" id="timeTag" hidden></span><button id="rulesBtn" type="button" hidden>규칙</button><button id="lobbyBtn" type="button" hidden>새 게임</button><button id="leaveBtn" type="button" hidden>나가기</button></div></header>
 
+<div class="rulesbox" id="rulesBox" hidden><div class="panel"><h2>게임 규칙</h2><div id="rulesBody"></div><button type="button" class="go" id="rulesClose">닫기</button></div></div>
 <div class="wrap">
   <form class="panel" id="join">
+    <button type="button" class="go" id="rejoinBtn" hidden></button>
     <h2>어떤 게임을 할까요?</h2>
     <div class="gamepick" id="gpick"><button type="button" data-g="travel" class="sel">지구 한 바퀴 여행<br><small>보드게임 · 2~5명</small></button><button type="button" data-g="snow">눈싸움 대작전<br><small>숨은 역할 카드게임 · 4~7명</small></button><button type="button" data-g="fruit">다섯이면 땡!<br><small>과일 종치기 · 2~6명</small></button><button type="button" data-g="sleep">잠꾸러기 동물 깨우기<br><small>카드게임 · 덧셈식 · 2~5명</small></button><button type="button" data-g="king">꼴찌에서 왕까지<br><small>손패 털기 계급 게임 · 3~8명</small></button><button type="button" data-g="liar">라이어 찾기<br><small>말로 하는 추리 게임 · 4~8명</small></button><button type="button" data-g="code">숫자 암호 풀기<br><small>숨은 숫자 맞히기 · 2~4명</small></button><button type="button" data-g="tile">숫자 타일 맞추기<br><small>타일 묶어 내려놓기 · 2~4명</small></button></div>
     <label>내 이름<input type="text" id="nmIn" maxlength="6" autocomplete="off" placeholder="이름"></label>
@@ -210,6 +215,7 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 function validG(g){return g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=2&&g.pl.length<=5&&g.own&&typeof g.own==='object'))}
 function bestG(){let b=null;for(const p of list()){const g=p.pr.g;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({g:S.G})}
 function publish(G){
   G.v=(S.G?S.G.v:0)+1;
   if(S.mode==='local'){S.G=G;store.set('wb_local',JSON.stringify(G));onState();return}
@@ -229,14 +235,15 @@ async function enterRoom(){
   const room=await Promise.race([getRoom(),wait(15000).then(()=>null)]);
   let nr=null;if(room){try{nr=await room.join(({snow:'sb-',fruit:'ft-',sleep:'sq-',king:'dm-',liar:'lr-',code:'dc-',tile:'rt-',travel:'wb-'})[S.game]+S.rm)}catch(e){nr=null}}
   if(!nr){S.mode=null;$('joinMsg').textContent='다른 패드와 연결할 수 없어요. 인터넷 연결을 확인하고 다시 눌러 보세요. 그동안 "이 기기 하나로" 할 수 있어요.';return}
-  S.net=nr;$('joinMsg').textContent='';
+  S.net=nr;$('joinMsg').textContent='';store.set('wb_last',JSON.stringify({g:S.game,rm:S.rm,sp:S.sp?1:0,t:Date.now()}));$('rejoinBtn').hidden=true;$('rulesBtn').hidden=false;wake(true);
   $('join').hidden=true;$('leaveBtn').hidden=false;$('roomTag').hidden=false;$('roomTag').textContent=S.rm+'번 방';$('netTag').hidden=false;$('netTag').textContent='연결됨';
   if(S.game!=='travel'){S.mode=S.game;show('none');$('lobbyBtn').hidden=false;window[S.game+'Enter'](nr,S.nm,S.sp,S.rm);return}
   setMine({pid,nm:S.nm,sp:S.sp?1:0,j:Date.now()});
-  nr.onPeers(()=>onState(),()=>{});
+  nr.onPeers(()=>{onState();keep()},()=>{});
   onState();
 }
-$('leaveBtn').addEventListener('click',()=>{if(['snow','fruit','sleep','king','liar','code','tile'].includes(S.mode)){window[S.mode+'Leave']();S.net&&S.net.leave().catch(()=>{});S.net=null}if(S.net){S.net.leave().catch(()=>{});S.net=null}S.mode=null;S.mine={};S.G=null;show('join');['leaveBtn','roomTag','netTag','timeTag','lobbyBtn'].forEach(i=>$(i).hidden=true)});
+let leaveT=0;
+$('leaveBtn').addEventListener('click',()=>{if(Date.now()-leaveT>4000){leaveT=Date.now();$('leaveBtn').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('leaveBtn').textContent='나가기',4000);return}leaveT=0;$('leaveBtn').textContent='나가기';store.set('wb_last','');$('rulesBtn').hidden=true;$('rulesBox').hidden=true;wake(false);if(['snow','fruit','sleep','king','liar','code','tile'].includes(S.mode)){window[S.mode+'Leave']();S.net&&S.net.leave().catch(()=>{});S.net=null}if(S.net){S.net.leave().catch(()=>{});S.net=null}S.mode=null;S.mine={};S.G=null;show('join');['leaveBtn','roomTag','netTag','timeTag','lobbyBtn'].forEach(i=>$(i).hidden=true)});
 function show(id){for(const k of['join','local','lobby','game'])$(k).hidden=k!==id}
 
 /* ---------- local mode ---------- */
@@ -255,9 +262,24 @@ $('locDel').addEventListener('click',()=>{readLoc();if(locN.length>2)locN.pop();
 $('locBack').addEventListener('click',()=>{S.mode=null;show('join')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cfg] button');if(!b)return;const k=b.closest('[data-cfg]').dataset.cfg;S.cfg[k]=k==='lim'?+b.dataset.v:b.dataset.v;readLoc&&$('local').hidden===false&&readLoc();
   if(!$('local').hidden)drawLocal();else onState()});
-$('local').addEventListener('submit',e=>{e.preventDefault();readLoc();S.G={v:0};const G=newGame(locN.map((n,i)=>({id:'L'+i,nm:(n.trim()||'친구'+(i+1)).slice(0,6)})),S.cfg);$('lobbyBtn').hidden=false;publish(G)});
+$('local').addEventListener('submit',e=>{e.preventDefault();readLoc();S.G={v:0};const G=newGame(locN.map((n,i)=>({id:'L'+i,nm:(n.trim()||'친구'+(i+1)).slice(0,6)})),S.cfg);$('lobbyBtn').hidden=false;$('rulesBtn').hidden=false;wake(true);publish(G)});
 $('lobbyBtn').addEventListener('click',()=>{if(['snow','fruit','sleep','king','liar','code','tile'].includes(S.mode)){if(confirmBox(true))window[S.mode+'Again']();return}if(!confirmBox())return;if(S.mode==='local'){store.set('wb_local','');S.G=null;show('local');drawLocal();$('timeTag').hidden=true;return}publish({ph:'lobby'})});
 let askT=0;function confirmBox(force){if((force||S.G&&S.G.ph==='play')&&Date.now()-askT>4000){askT=Date.now();$('lobbyBtn').textContent='한 번 더 누르면 새 게임';setTimeout(()=>$('lobbyBtn').textContent='새 게임',4000);return false}$('lobbyBtn').textContent='새 게임';return true}
+
+/* ---------- comfort ---------- */
+const GNAME={travel:'지구 한 바퀴 여행',snow:'눈싸움 대작전',fruit:'다섯이면 땡!',sleep:'잠꾸러기 동물 깨우기',king:'꼴찌에서 왕까지',liar:'라이어 찾기',code:'숫자 암호 풀기',tile:'숫자 타일 맞추기'};
+const GROOT={snow:'sb',fruit:'ft',sleep:'zz',king:'kg',liar:'lr',code:'cd',tile:'tl'};
+let wl=null,wlOn=false;
+function wake(on){wlOn=on;try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x;x.addEventListener('release',()=>{wl=null})}).catch(()=>{});if(!on&&wl){wl.release().catch(()=>{});wl=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wlOn)wake(true)});
+$('rulesBtn').addEventListener('click',()=>{const root=GROOT[S.mode]?$(GROOT[S.mode]):$('lobby');const ul=root&&root.querySelector('ul.rules');$('rulesBody').innerHTML='';if(ul)$('rulesBody').appendChild(ul.cloneNode(true));$('rulesBox').hidden=false});
+$('rulesClose').addEventListener('click',()=>{$('rulesBox').hidden=true});
+$('rulesBox').addEventListener('click',e=>{if(e.target===$('rulesBox'))$('rulesBox').hidden=true});
+(()=>{let L=null;try{L=JSON.parse(store.get('wb_last')||'null')}catch(e){}
+  if(!L||!GNAME[L.g]||!(L.rm>=1&&L.rm<=8)||Date.now()-L.t>3*3600e3||!(store.get('wb_nm')||L.sp))return;
+  const b=$('rejoinBtn');b.hidden=false;b.textContent=`아까 하던 ${GNAME[L.g]} ${L.rm}번 방으로 다시 들어가기`;
+  b.addEventListener('click',()=>{const g=document.querySelector(`#gpick [data-g="${L.g}"]`);g&&g.click();S.rm=L.rm;drawRooms();$('spIn').checked=!!L.sp;$('join').requestSubmit()});
+})();
 
 /* ---------- game rules ---------- */
 function newGame(ppl,cfg){
@@ -568,8 +590,9 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=4&&g.pl.length<=7&&Array.isArray(g.deck)));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.s;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({s:S.G})}
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({s:G});draw()}
-window.snowEnter=(net,nm,sp,rm)=>{document.querySelector('h1').textContent='눈싸움 대작전';S.on=true;S.net=net;S.nm=nm;S.sp=sp;S.rm=rm;S.G=null;S.mine={};setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>onState(),()=>{});$('sb').hidden=false;onState()};
+window.snowEnter=(net,nm,sp,rm)=>{document.querySelector('h1').textContent='눈싸움 대작전';S.on=true;S.net=net;S.nm=nm;S.sp=sp;S.rm=rm;S.G=null;S.mine={};setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>{onState();keep()},()=>{});$('sb').hidden=false;onState()};
 window.snowLeave=()=>{document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('sb').hidden=true};
 window.snowAgain=()=>{if(S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 
@@ -796,10 +819,11 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me,pr})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=2&&g.pl.length<=6));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.f;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({f:S.G})}
 const amJudge=()=>{const m=members();return m.length&&m[0].me};
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({f:G});draw()}
 window.fruitEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.J=null;document.querySelector('h1').textContent='다섯이면 땡!';
-  setMine({pid,nm,sp:sp?1:0,j:Date.now(),fi:{f:0,r:null}});S.flipN=0;net.onPeers(()=>onState(),()=>{});$('ft').hidden=false;onState()};
+  setMine({pid,nm,sp:sp?1:0,j:Date.now(),fi:{f:0,r:null}});S.flipN=0;net.onPeers(()=>{onState();keep()},()=>{});$('ft').hidden=false;onState()};
 window.fruitLeave=()=>{S.on=false;S.net=null;S.G=null;S.mine={};$('ft').hidden=true;document.querySelector('h1').textContent='모여라 보드게임방'};
 window.fruitAgain=()=>{if(S.G&&S.G.ph!=='lobby'&&amJudge())publish({ph:'lobby'});else if(S.G&&S.G.ph!=='lobby')setMine({fi:Object.assign({},S.mine.fi,{lobby:Date.now()})})};
 
@@ -991,8 +1015,9 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=2&&g.pl.length<=5&&Array.isArray(g.bed)));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.z;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({z:S.G})}
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({z:G});draw()}
-window.sleepEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.sel=[];document.querySelector('h1').textContent='잠꾸러기 동물 깨우기';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>onState(),()=>{});$('zz').hidden=false;onState()};
+window.sleepEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.sel=[];document.querySelector('h1').textContent='잠꾸러기 동물 깨우기';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>{onState();keep()},()=>{});$('zz').hidden=false;onState()};
 window.sleepLeave=()=>{S.on=false;S.net=null;S.G=null;S.mine={};$('zz').hidden=true;document.querySelector('h1').textContent='모여라 보드게임방'};
 window.sleepAgain=()=>{if(S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 
@@ -1166,8 +1191,9 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=3&&g.pl.length<=8));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.k;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({k:S.G})}
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({k:G});draw()}
-window.kingEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.sel=[];document.querySelector('h1').textContent='꼴찌에서 왕까지';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>onState(),()=>{});$('kg').hidden=false;onState()};
+window.kingEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.sel=[];document.querySelector('h1').textContent='꼴찌에서 왕까지';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>{onState();keep()},()=>{});$('kg').hidden=false;onState()};
 window.kingLeave=()=>{S.on=false;S.net=null;S.G=null;S.mine={};$('kg').hidden=true;document.querySelector('h1').textContent='모여라 보드게임방'};
 window.kingAgain=()=>{if(S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 
@@ -1333,10 +1359,11 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me,pr})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=3&&g.pl.length<=8));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.L;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({L:S.G})}
 const amHost=()=>{const m=members();return m.length&&m[0].me};
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({L:G});draw()}
 function intent(p){setMine({li:Object.assign({},S.mine.li||{},p)});onState()}
-window.liarEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};document.querySelector('h1').textContent='라이어 찾기';setMine({pid,nm,sp:sp?1:0,j:Date.now(),li:{}});net.onPeers(()=>onState(),()=>{});$('lr').hidden=false;onState()};
+window.liarEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};document.querySelector('h1').textContent='라이어 찾기';setMine({pid,nm,sp:sp?1:0,j:Date.now(),li:{}});net.onPeers(()=>{onState();keep()},()=>{});$('lr').hidden=false;onState()};
 window.liarLeave=()=>{document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('lr').hidden=true};
 window.liarAgain=()=>{if(amHost()&&S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 
@@ -1460,6 +1487,7 @@ $('lr').addEventListener('click',e=>{
       <li>내 타일은 <b>왼쪽부터 작은 숫자 순서</b>로 저절로 놓여요. 같은 숫자면 검은 타일이 왼쪽이에요.</li>
       <li>내 차례: 타일 1장을 가져온 뒤, 친구의 숨은 타일 하나를 골라 숫자를 맞혀요. 맞히면 그 타일이 열리고, 더 맞히거나 멈출 수 있어요.</li>
       <li>틀리면 방금 가져온 내 타일이 모두에게 열려요. 타일이 모두 열리면 탈락! 마지막까지 남는 사람이 이겨요.</li>
+      <li>빨간 점이 붙은 타일은 이미 열린 타일이에요. 열린 숫자를 보고 옆 타일을 추리해 보세요.</li>
     </ul>
     <p class="msg" id="cLobbyMsg"></p>
     <button class="go" id="cStart" type="button">게임 시작</button>
@@ -1485,8 +1513,9 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=2&&g.pl.length<=4));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.C;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({C:S.G})}
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({C:G});draw()}
-window.codeEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.tg=null;document.querySelector('h1').textContent='숫자 암호 풀기';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>onState(),()=>{});$('cd').hidden=false;onState()};
+window.codeEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.tg=null;document.querySelector('h1').textContent='숫자 암호 풀기';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>{onState();keep()},()=>{});$('cd').hidden=false;onState()};
 window.codeLeave=()=>{document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('cd').hidden=true};
 window.codeAgain=()=>{if(S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 
@@ -1647,8 +1676,9 @@ function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peer
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me,pr})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=2&&g.pl.length<=4&&Array.isArray(g.table)));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.T;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({T:S.G})}
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;S.W=null;S.sel=[];setMine({T:G,TW:null});draw()}
-window.tileEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.W=null;S.sel=[];S.mine={};document.querySelector('h1').textContent='숫자 타일 맞추기';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>onState(),()=>{});$('tl').hidden=false;onState()};
+window.tileEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.W=null;S.sel=[];S.mine={};document.querySelector('h1').textContent='숫자 타일 맞추기';setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>{onState();keep()},()=>{});$('tl').hidden=false;onState()};
 window.tileLeave=()=>{document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.W=null;S.mine={};$('tl').hidden=true};
 window.tileAgain=()=>{if(S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 
