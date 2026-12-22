@@ -371,7 +371,7 @@ function doRoll(G){
   G.again=dbl?1:0;step(G,a+b);if(dbl)G.m2='더블! ';land(G);
 }
 function act(a,arg){
-  const G=clone(S.G);if(G.ph!=='play')return;const p=C(G),c=CELLS[p.pos];
+  const G=clone(S.G);if(G.ph!=='play')return;G.moved=null;const p=C(G),c=CELLS[p.pos];
   if(a==='roll'){if(G.sub!=='roll'||p.fly)return;doRoll(G)}
   else if(a==='esc'){if(G.sub!=='roll'||!p.jail||!p.esc)return;p.esc=0;p.jail=0;G.msg='탈출권을 썼어요! 주사위를 굴려요.'}
   else if(a==='fly'){if(G.sub!=='roll'||!p.fly)return;p.fly=0;G.m2='';G.again=0;moveTo(G,arg,true);if(arg===BALL)info(G,'다시 열기구 칸이에요','다음 차례에 주사위를 굴려요.');else land(G)}
@@ -401,7 +401,7 @@ $('startBtn').addEventListener('click',()=>{const pl=members().filter(m=>!m.sp).
 function myTurn(G){if(S.mode==='local')return true;const p=C(G);if(p.id===pid)return true;return !members().some(m=>m.pid===p.id)}
 function onState(){
   if(['snow','fruit','sleep','king','liar','code','tile'].includes(S.mode))return;
-  if(S.mode==='room'){const g=bestG();if(g&&(!S.G||g.v>S.G.v))S.G=g;else if(g&&S.G&&g.v===S.G.v)S.G=g}
+  if(S.mode==='room'){const g=bestG();if(g&&!S.G)S.shown.v=g.v;if(g&&(!S.G||g.v>S.G.v))S.G=g;else if(g&&S.G&&g.v===S.G.v)S.G=g}
   const G=S.G;
   if(S.mode==='room'&&(!G||G.ph==='lobby'))return drawLobby();
   if(!G||!G.pl)return;
@@ -1143,11 +1143,11 @@ $('zz').addEventListener('click',e=>{
 .ktrick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:110px;align-items:center}
 .klog{font-size:15px;color:var(--soft);display:grid;gap:2px}
 .khand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.kc{width:70px;height:100px;border:3px solid var(--line);border-radius:12px;background:#fff;color:#22201c;padding:4px;display:grid;grid-template-rows:auto 1fr;justify-items:center;box-shadow:0 4px 0 var(--line);font-size:14px;min-height:0}
-.kc .n{font-size:38px;line-height:1;align-self:center}
-.kc.sel{background:#ffcf33;transform:translateY(-8px)}
-.kc.small{width:58px;height:84px;box-shadow:none}
-.kc.small .n{font-size:30px}
+#kg .kc{width:70px;height:100px;border:3px solid var(--line);border-radius:12px;background:#fff;color:#22201c;padding:4px;display:grid;grid-template-rows:auto 1fr;justify-items:center;box-shadow:0 4px 0 var(--line);font-size:14px;min-height:0}
+#kg .kc .n{font-size:38px;line-height:1;align-self:center}
+#kg .kc.sel{background:#ffcf33!important;transform:translateY(-8px)}
+#kg .kc.small{width:58px;height:84px;box-shadow:none}
+#kg .kc.small .n{font-size:30px}
 </style>
 
 <div id="kg" hidden>
@@ -1462,19 +1462,28 @@ $('lr').addEventListener('click',e=>{
 .crow.out{opacity:.5}
 .crow b{font-weight:400;font-size:18px}
 .ctiles{display:flex;gap:6px;flex-wrap:wrap}
-.ct{width:52px;height:72px;border-radius:10px;border:3px solid #173049;display:grid;place-items:center;font-size:30px;padding:0;min-height:0;box-shadow:0 3px 0 #173049;position:relative}
+.ct{width:60px;height:84px;border-radius:10px;border:3px solid #173049;display:grid;place-items:center;font-size:30px;padding:0;min-height:0;box-shadow:0 3px 0 #173049;position:relative}
 .ct.k{background:#1f2530;color:#fff}
 .ct.w{background:#fff;color:#1f2530}
 .ct.open::after{content:'';position:absolute;inset:auto 4px 4px auto;width:10px;height:10px;border-radius:50%;background:#ff4f7a}
 .ct.mine{outline:3px dashed #2fbf63;outline-offset:1px}
-.ct.tg{cursor:pointer;animation:pk 1s infinite alternate}
+.ct.tg{cursor:pointer;animation:ctglow .9s infinite alternate}
+@keyframes ctglow{from{box-shadow:0 0 0 3px #ffcf33,0 5px 8px rgba(0,0,0,.35)}to{box-shadow:0 0 0 7px #ffcf33,0 0 18px 6px rgba(255,207,51,.8)}}
 .ct.sel{outline:5px solid #ffcf33;outline-offset:1px}
 .ct small{position:absolute;top:2px;left:5px;font-size:11px;opacity:.7}
 .cmid{background:var(--mid);border:3px solid var(--line);border-radius:16px;padding:12px;text-align:center;display:grid;gap:8px;justify-items:center}
 .cmid h2{margin:0;font-size:clamp(20px,3vw,30px);font-weight:400}
 .cmid p{margin:0;font-size:18px}
-.cpad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:420px;width:100%}
-.cpad button{font-size:24px;min-height:52px}
+.cpad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%}
+.cpad button{font-size:30px;min-height:64px}
+.cpad button.no2{opacity:.25;background:#ddd}
+.csheet{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(620px,96vw);z-index:40;background:var(--cell);border:4px solid var(--line);border-radius:22px;padding:14px 16px;display:grid;gap:10px;justify-items:center;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:csup .18s ease-out}
+.csheet h3{margin:0;font-weight:400;font-size:22px;display:flex;align-items:center;gap:10px}
+.csheet .ct{width:44px;height:60px;font-size:24px}
+@keyframes csup{from{transform:translate(-50%,40px);opacity:0}}
+.cstep{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:16px}
+.cstep span{padding:3px 12px;border-radius:999px;border:3px solid var(--line);background:var(--cell);opacity:.5}
+.cstep span.on{opacity:1;background:#ffcf33;color:#22201c}
 .clog{font-size:15px;color:var(--soft);display:grid;gap:2px}
 </style>
 
@@ -1558,6 +1567,15 @@ function drawLobby(){
   $('cLobbyMsg').textContent=pl.length<2?'2명 이상 모여야 해요.':h?'':'처음 들어온 사람이 시작해요.';
 }
 $('cStart').addEventListener('click',()=>{const pl=members().filter(m=>!m.sp).slice(0,4);if(pl.length<2)return;publish(newGame(pl))});
+function possible(G,i,k,me){
+  const known=new Set();G.pl.forEach((p,pi)=>p.row.forEach(c=>{if(c.o||pi===me)known.add(c.t)}));if(G.hold!=null)known.add(G.hold);
+  const row=G.pl[i].row,n=row.length,w=isW(row[k].t);
+  let lo=k,hi=23-(n-1-k);
+  for(let j=k-1;j>=0;j--)if(row[j].o){lo=row[j].t+(k-j);break}
+  for(let j=k+1;j<n;j++)if(row[j].o){hi=row[j].t-(j-k);break}
+  const ok=new Set();for(let t=Math.max(0,lo);t<=Math.min(23,hi);t++)if((t&1)===w&&!known.has(t))ok.add(num(t));
+  return ok;
+}
 const tileHTML=(c,show,cls,attr)=>`<button type="button" class="ct ${isW(c.t)?'w':'k'} ${c.o?'open':''} ${cls||''}" ${attr||''}>${show||c.o?num(c.t):'?'}</button>`;
 function draw(){
   const G=S.G;if(!G||G.ph==='lobby'){drawLobby();return}
@@ -1576,7 +1594,10 @@ function draw(){
   else{
     const hold=G.hold!=null?`<p>방금 가져온 타일: ${tileHTML({t:G.hold,o:0},true,'','disabled style="opacity:1"')} <span class="sm" style="color:var(--soft)">(틀리면 열려요)</span></p>`:'<p class="sm" style="color:var(--soft)">가져올 타일이 없어요. 틀리면 내 타일 하나를 직접 열어야 해요.</p>';
     if(G.step==='guess'){
-      mid=`<h2>${esc(cur.nm)} 차례${cur.id===pid?'':' (대신 해요)'}</h2>${hold}<p>${S.tg?`${esc(G.pl[S.tg[0]].nm)}의 ${S.tg[1]+1}번째 타일은 몇일까요?`:'친구의 반짝이는 타일 하나를 누르세요.'}</p>${S.tg?`<div class="cpad">${[...Array(12).keys()].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}</div>`:''}${logH}`}
+      let sheet='';
+      if(S.tg){const [ti,tk]=S.tg,tc=G.pl[ti].row[tk],ok=possible(G,ti,tk,G.cur);
+        sheet=`<div class="csheet" id="cSheet"><h3>${tileHTML({t:tc.t,o:0},false,'','disabled style="opacity:1"')} ${esc(G.pl[ti].nm)}의 ${tk+1}번째 ${isW(tc.t)?'흰':'검은'} 타일은?</h3><div class="cpad">${[...Array(12).keys()].map(n=>`<button type="button" data-n="${n}" class="${ok.has(n)?'':'no2'}">${n}</button>`).join('')}</div><p class="sm" style="margin:0;color:var(--soft)">흐린 숫자는 순서상 들어갈 수 없는 숫자예요.</p><button type="button" class="no" id="cCancel">다른 타일 고르기</button></div>`}
+      mid=`<div class="cstep"><span class="${S.tg?'':'on'}">① 친구 타일 누르기</span><span class="${S.tg?'on':''}">② 숫자 누르기</span></div><h2>${esc(cur.nm)} 차례${cur.id===pid?'':' (대신 해요)'}</h2>${hold}<p>${S.tg?'아래에서 숫자를 골라요.':'친구의 반짝이는 타일 하나를 누르세요.'}</p>${sheet}${logH}`}
     else if(G.step==='more')mid=`<h2>정답! 더 맞혀 볼까요?</h2>${hold}<div class="row"><button class="go" data-a="more">더 맞히기</button><button class="no" data-a="stop">멈추기 (새 타일은 숨겨요)</button></div>${logH}`;
     else if(G.step==='reveal')mid=`<h2>틀렸어요!</h2><p>내 타일 중 하나를 골라 열어야 해요. 반짝이는 타일을 누르세요.</p>${logH}`;
   }
@@ -1587,6 +1608,7 @@ $('cd').addEventListener('click',e=>{
   if(e.target.closest('#cAgain')){publish({ph:'lobby'});return}
   if(G.ph!=='play')return;
   const g=e.target.closest('[data-g]'),n=e.target.closest('[data-n]'),r=e.target.closest('[data-r]'),b=e.target.closest('[data-a]');
+  if(e.target.closest('#cCancel')){S.tg=null;draw();return}
   if(g){S.tg=g.dataset.g.split(',').map(Number);draw();return}
   if(n&&S.tg){act('guess',S.tg[0],S.tg[1],+n.dataset.n);return}
   if(r){act('reveal',+r.dataset.r);return}
@@ -1604,6 +1626,13 @@ $('cd').addEventListener('click',e=>{
 .tset{display:flex;gap:3px;padding:5px;border-radius:12px;background:rgba(255,255,255,.18);border:3px solid transparent;align-items:center}
 .tset.bad{border-color:#ff4f7a;background:rgba(255,79,122,.25)}
 .tset.new{border-color:#ffcf33}
+.tt{touch-action:none;user-select:none;-webkit-user-select:none}
+.tt.lift{opacity:.3}
+.tghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:flex;gap:3px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.tghost .tt{transform:rotate(-4deg) scale(1.12)}
+.ttable.drop{box-shadow:inset 0 0 0 5px #ffcf33}
+.tset.drop,.tset.hintset{border-color:#ffcf33;background:rgba(255,207,51,.35)}
+.track.drop{box-shadow:inset 0 0 0 5px #ffcf33}
 .tset .add{min-height:0;height:56px;width:40px;padding:0;font-size:22px;border-radius:10px;background:#ffcf33}
 .tt{width:40px;height:56px;border-radius:8px;background:#fffaf0;border:2px solid #173049;display:grid;place-items:center;font-size:24px;padding:0;min-height:0;box-shadow:0 3px 0 #b9ad95;line-height:1}
 .tt.c0{color:#d62828}.tt.c1{color:#1d5fd1}.tt.c2{color:#e08a00}.tt.c3{color:#1f2530}.tt.jk{color:#c2185b;font-size:22px}
@@ -1701,7 +1730,7 @@ function moveSel(to){ // to: index of set, 'new', or 'rack'
   if(to==='rack')W.rack.push(...ids);else if(to==='new')W.table.push(ids);else W.table[to].push(...ids);
   const keep=to==='new'?W.table[W.table.length-1]:null;
   W.table=W.table.filter(s=>s.length).map(s=>check(s).order);
-  S.sel=[];share();draw();
+  S.sel=[];S.msg='';share();draw();
 }
 function finishTurn(){
   const G=clone(S.G),W=work(),p=G.pl[G.cur];
@@ -1750,7 +1779,7 @@ function draw(){
   if(ctl){const W=work();table=W.table;fresh=W.orig.filter(t=>!W.rack.includes(t))}
   else if(!end){const m=members().find(m=>m.pid===cur.id);const tw=m&&m.pr.TW;if(tw&&tw.v===G.v&&Array.isArray(tw.table)){table=tw.table;const was=new Set(G.table.flat());fresh=table.flat().filter(t=>!was.has(t))}}
   const hasSel=ctl&&S.sel.length>0;
-  $('tTable').innerHTML=table.map((s,i)=>{const c=check(s);return `<div class="tset ${c.ok?'':'bad'}">${s.map(t=>tileH(t,`${S.sel.includes(t)?'sel':''} ${fresh.includes(t)?'fresh':''}`,ctl?`data-t="${t}"`:'')).join('')}${hasSel?`<button type="button" class="add" data-to="${i}" aria-label="여기에 붙이기">+</button>`:''}</div>`}).join('')||'<p style="color:#e8fff2;margin:auto">아직 내려놓은 묶음이 없어요.</p>';
+  $('tTable').innerHTML=table.map((s,i)=>{const c=check(s);return `<div class="tset ${c.ok?'':'bad'}" data-si="${i}">${s.map(t=>tileH(t,`${S.sel.includes(t)?'sel':''} ${fresh.includes(t)?'fresh':''}`,ctl?`data-t="${t}"`:'')).join('')}${hasSel?`<button type="button" class="add" data-to="${i}" aria-label="여기에 붙이기">+</button>`:''}</div>`}).join('')||'<p style="color:#e8fff2;margin:auto">아직 내려놓은 묶음이 없어요.</p>';
   let rack;
   if(ctl)rack=work().rack;else if(mi>=0)rack=G.pl[mi].rack;else rack=[];
   rack=rack.slice().sort(S.sortBy==='num'?(a,b)=>(JK(a)?99:num(a))-(JK(b)?99:num(b))||col(a)-col(b):(a,b)=>(JK(a)?9:col(a))-(JK(b)?9:col(b))||num(a)-num(b));
@@ -1758,26 +1787,176 @@ function draw(){
   let btns='';
   if(end)btns=`<button class="go" id="tAgain">대기실로</button>`;
   else if(ctl){const W=work(),played=W.orig.some(t=>!W.rack.includes(t));
-    btns=`<button type="button" data-m="new" ${hasSel?'':'disabled'}>고른 타일로 새 묶음</button><button type="button" data-m="rack" ${hasSel?'':'disabled'}>고른 타일 패로</button><button type="button" class="no" id="tReset">처음으로</button><button type="button" id="tSort">${S.sortBy==='num'?'색깔순':'숫자순'} 정렬</button>${played?'<button type="button" class="go" id="tDone">차례 끝내기</button>':`<button type="button" class="go" id="tDraw">${G.pool.length?'1장 가져오기':'넘기기'}</button>`}`}
+    btns=`<button type="button" id="tHint">💡 힌트</button><button type="button" data-m="new" ${hasSel?'':'disabled'}>고른 타일로 새 묶음</button><button type="button" data-m="rack" ${hasSel?'':'disabled'}>고른 타일 패로</button><button type="button" class="no" id="tReset">처음으로</button><button type="button" id="tSort">${S.sortBy==='num'?'색깔순':'숫자순'} 정렬</button>${played?'<button type="button" class="go" id="tDone">차례 끝내기</button>':`<button type="button" class="go" id="tDraw">${G.pool.length?'1장 가져오기':'넘기기'}</button>`}`}
   else btns=`<button type="button" id="tSort">${S.sortBy==='num'?'색깔순':'숫자순'} 정렬</button>`;
   $('tBtns').innerHTML=btns;
-  $('tMsg').textContent=end?`${G.pl[G.win].nm} 승리!`:S.msg||(ctl?(cur.init?'타일을 눌러 고른 뒤, 새 묶음을 만들거나 바닥 묶음의 + 를 눌러 붙여요.':'처음엔 내 타일로만 합 30 이상을 내려놓아야 해요.'):`${cur.nm} 차례예요. 바닥이 바뀌는 걸 지켜보세요.`);
+  let tip='';
+  if(ctl){const W=work();
+    if(S.sel.length){const c=check(S.sel);tip=c.ok?`고른 ${S.sel.length}장은 묶음이 돼요! (${c.val}점) 초록 바닥 빈 곳을 누르거나 끌어다 놓아요.`:`고른 타일 ${S.sel.length}장. 바닥 묶음을 누르면 거기에 붙고, 빈 곳을 누르면 새 묶음이 돼요.`}
+    else if(!cur.init){const old=new Set(G.table.map(x=>x.slice().sort((a,b)=>a-b).join(',')));const v=W.table.filter(x=>!old.has(x.slice().sort((a,b)=>a-b).join(','))&&check(x).ok).reduce((a,x)=>a+check(x).val,0);tip=`처음 내려놓기: 내 타일로만 ${v} / 30점. 타일을 끌어서 초록 바닥에 놓아 보세요.`}
+    else tip='타일을 손가락으로 끌어서 바닥 묶음이나 빈 곳에 놓아요. 눌러서 여러 장 고른 뒤 한꺼번에 옮겨도 돼요.'}
+  $('tMsg').textContent=end?`${G.pl[G.win].nm} 승리!`:S.msg||(ctl?tip:`${cur.nm} 차례예요. 바닥이 바뀌는 걸 지켜보세요.`);
   $('tLog').innerHTML=G.log.map(esc).join(' · ');
 }
+/* drag and drop with finger or mouse */
+let drag=null,noClick=0;
+function hint(){
+  const W=work(),rk=W.rack,cur=S.G.pl[S.G.cur];
+  const subsets=[];
+  for(let n=1;n<=13;n++){const g=[];for(const t of rk)if(num(t)===n&&!g.some(x=>col(x)===col(t)))g.push(t);if(g.length>=3)subsets.push(g.slice(0,4))}
+  for(let c=0;c<4;c++){const by={};rk.filter(t=>col(t)===c).forEach(t=>by[num(t)]=t);let run=[];for(let n=1;n<=14;n++){if(by[n]!=null)run.push(by[n]);else{if(run.length>=3)subsets.push(run.slice());run=[]}}}
+  const jk=rk.filter(JK);if(jk.length&&!subsets.length){outer:for(const a of rk)for(const b of rk){if(a<b&&!JK(a)&&!JK(b)&&check([a,b,jk[0]]).ok){subsets.push([a,b,jk[0]]);break outer}}}
+  subsets.sort((a,b)=>check(b).val-check(a).val);
+  if(subsets.length){S.sel=subsets[0];S.msg=`💡 이 ${S.sel.length}장을 묶어 보세요! 초록 바닥 빈 곳을 누르면 새 묶음이 돼요.`;draw();return}
+  if(cur.init)for(const t of rk)for(let i=0;i<W.table.length;i++)if(check([...W.table[i],t]).ok){S.sel=[t];S.msg='💡 이 타일을 노랗게 빛나는 묶음에 붙일 수 있어요. 그 묶음을 눌러 보세요.';draw();const el=document.querySelector(`#tTable [data-si="${i}"]`);el&&el.classList.add('hintset');return}
+  S.sel=[];S.msg=cur.init?'💡 지금은 낼 수 있는 게 안 보여요. "1장 가져오기"를 눌러요.':'💡 아직 30점이 되는 묶음이 없어요. "1장 가져오기"를 눌러요.';draw();
+}
+function dropAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;const st=el.closest('#tTable [data-si]');if(st)return +st.dataset.si;if(el.closest('#tTable'))return 'new';if(el.closest('#tRack'))return 'rack';return null}
+$('tl').addEventListener('pointerdown',e=>{
+  const G=S.G;if(!G||G.ph!=='play'||!canAct(G))return;const t=e.target.closest('[data-t]');if(!t)return;
+  drag={id:+t.dataset.t,x:e.clientX,y:e.clientY,on:false,ghost:null};
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;drag.on=true;
+    const ids=S.sel.includes(drag.id)?S.sel.slice():[drag.id];drag.ids=ids;
+    const g=document.createElement('div');g.className='tghost';g.innerHTML=ids.map(id=>tileH(id,'')).join('');document.body.appendChild(g);drag.ghost=g;
+    ids.forEach(id=>document.querySelectorAll(`#tl [data-t="${id}"]`).forEach(x=>x.classList.add('lift')))}
+  drag.ghost.style.transform=`translate(${e.clientX-24}px,${e.clientY-40}px)`;
+  document.querySelectorAll('#tl .drop').forEach(x=>x.classList.remove('drop'));
+  drag.ghost.style.display='none';const to=dropAt(e.clientX,e.clientY);drag.ghost.style.display='';
+  if(typeof to==='number')document.querySelector(`#tTable [data-si="${to}"]`)?.classList.add('drop');else if(to==='new')$('tTable').classList.add('drop');else if(to==='rack')$('tRack').classList.add('drop');
+  e.preventDefault();
+},{passive:false});
+function endDrag(e){
+  if(!drag)return;const d=drag;drag=null;if(!d.on)return;
+  noClick=Date.now();d.ghost.remove();document.querySelectorAll('#tl .drop,#tl .lift').forEach(x=>x.classList.remove('drop','lift'));
+  const to=e?dropAt(e.clientX,e.clientY):null;
+  if(to==null){draw();return}
+  S.sel=d.ids;moveSel(to);if(window.SFX)SFX('place');
+}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',()=>endDrag(null));
 $('tl').addEventListener('click',e=>{
   const G=S.G;if(!G)return;
+  if(Date.now()-noClick<350)return;
   if(e.target.closest('#tSort')){S.sortBy=S.sortBy==='num'?'col':'num';draw();return}
   if(e.target.closest('#tAgain')){publish({ph:'lobby'});return}
   if(G.ph!=='play'||!canAct(G))return;
   const t=e.target.closest('[data-t]');if(t){const id=+t.dataset.t;S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];S.msg='';draw();return}
   const to=e.target.closest('[data-to]');if(to){moveSel(+to.dataset.to);return}
   const m=e.target.closest('[data-m]');if(m){moveSel(m.dataset.m);return}
+  if(e.target.closest('#tHint')){hint();return}
+  if(S.sel.length&&!e.target.closest('button')){const st=e.target.closest('#tTable [data-si]');if(st){moveSel(+st.dataset.si);return}if(e.target.closest('#tTable')){moveSel('new');return}if(e.target.closest('#tRack')){moveSel('rack');return}}
   if(e.target.closest('#tReset')){S.W=null;S.sel=[];S.msg='';work();share();draw();return}
   if(e.target.closest('#tDone')){finishTurn();return}
   if(e.target.closest('#tDraw')){drawOne();return}
 });
 window.__tileCheck=check;
 }
+</script>
+
+<style>
+/* ===== table-top look: wooden table, paper boards, real cards ===== */
+:root{--bg:light-dark(#9a5f35,#3a2316);--ink:light-dark(#2b1d12,#f6eedf);--cell:light-dark(#fffaf0,#2f2620);--mid:light-dark(#f6ecd6,#3b3027);--line:light-dark(#3a2514,#0f0805);--soft:light-dark(#7a6550,#c9b9a4)}
+body{background-color:var(--bg);background-image:
+  radial-gradient(120% 80% at 50% 0%,rgba(255,220,170,.22),transparent 60%),
+  repeating-linear-gradient(91deg,rgba(60,30,10,.10) 0 2px,transparent 2px 11px,rgba(255,235,200,.05) 11px 12px,transparent 12px 27px),
+  repeating-linear-gradient(90deg,rgba(40,20,5,.12) 0 1px,transparent 1px 140px),
+  linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.28));background-attachment:fixed}
+h1{color:#fff3d6;text-shadow:0 3px 0 #3a2514,0 6px 14px rgba(0,0,0,.35);letter-spacing:.5px}
+button{background:linear-gradient(#fff 0%,#f4ecdc 100%);box-shadow:0 4px 0 var(--line),0 8px 14px rgba(0,0,0,.18)}
+button.go{background:linear-gradient(#45d27a,#22a552)}
+button.no{background:linear-gradient(#f2ede3,#ddd5c5)}
+.seg button.sel,.gamepick button.sel{background:linear-gradient(#4a2c16,#2e1a0c);color:#ffd968}
+.tag{background:rgba(255,250,240,.92);color:#2b1d12}
+/* paper boards with depth */
+.panel,.card,.banner,.lcard,.crow,.cmid,.seat,.ftseat,.zseat,.kseat,.pc{box-shadow:0 3px 0 rgba(0,0,0,.15),0 12px 26px rgba(30,12,0,.30)}
+.panel{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 40%),repeating-linear-gradient(0deg,rgba(120,80,30,.025) 0 2px,transparent 2px 5px)}
+/* felt play areas */
+.mid,.sbmid,.ftmid,.cmid,.kmid,.zmid{background:radial-gradient(130% 120% at 50% 30%,light-dark(#fbf3df,#3f342a),light-dark(#efe1c1,#2c241d))}
+.ttable{background:radial-gradient(120% 140% at 50% 20%,#2f9a64,#1d6b43);box-shadow:inset 0 0 0 3px rgba(255,255,255,.08),inset 0 10px 30px rgba(0,0,0,.35),0 12px 26px rgba(30,12,0,.3);border-color:#3a2514}
+/* travel board as a wooden framed game board */
+.board{border:10px solid #5a3519;border-radius:20px;box-shadow:inset 0 0 0 2px #7d4c27,0 18px 40px rgba(0,0,0,.45);background:#3a2514}
+.c{background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%)}
+.c .tk svg{filter:drop-shadow(0 3px 2px rgba(0,0,0,.45));transition:transform .15s}
+/* dice: rounded ivory cubes with a tumble */
+.die{background:radial-gradient(circle at 30% 25%,#fff,#efe7d8 70%,#ddd2bd);border-color:#3a2514;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 6px 10px rgba(0,0,0,.35)}
+.die i{background:radial-gradient(circle at 35% 30%,#555,#111)}
+.dice.spin .die{animation:tumble .28s infinite linear}
+.dice.spin .die:nth-child(2){animation-duration:.33s;animation-direction:reverse}
+@keyframes tumble{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-10px) rotate(90deg) scale(1.05)}50%{transform:translateY(0) rotate(180deg)}75%{transform:translateY(-6px) rotate(270deg)}100%{transform:rotate(360deg)}}
+/* cards and tiles: paper and plastic */
+.kc,#kg .kc,.fcard,.ani,.zc,.hand>button{background-image:linear-gradient(160deg,#fff 0%,#fbf6ea 55%,#efe6d2 100%);box-shadow:0 2px 0 rgba(0,0,0,.18),0 7px 14px rgba(30,12,0,.28)!important}
+.tt{background:linear-gradient(180deg,#fffdf6,#efe6d0);border-color:#5b4630;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 rgba(90,60,20,.18),0 4px 6px rgba(0,0,0,.35)}
+.tt.sel{box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 rgba(90,60,20,.18),0 12px 14px rgba(0,0,0,.4)}
+.ct{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.25),0 5px 8px rgba(0,0,0,.35)}
+.ct.k{background:linear-gradient(180deg,#3a3f4b,#15181e)}
+.ct.w{background:linear-gradient(180deg,#ffffff,#e9e4da)}
+.lword{box-shadow:0 8px 18px rgba(0,0,0,.25)}
+/* text that sits on the wooden table */
+.tmsg,.tlog,#tl>.tmsg{color:#fff3d6;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.tt{width:46px;height:64px;font-size:28px}
+@media (max-width:700px){.tt{width:34px;height:48px;font-size:20px}}
+.zc.sel,.kc.sel{background:#ffcf33!important}
+/* motion: cards that just arrived */
+.pop{animation:dealin .34s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes dealin{from{transform:translateY(-26px) rotateY(80deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
+.popwin{animation:winbump .7s ease-out both}
+@keyframes winbump{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:none}}
+#sndBtn{min-width:46px}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:70;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
+@media(prefers-reduced-motion:reduce){.pop,.popwin{animation:none}.confetti{display:none}}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ---------- sound (made on the fly, no files) ---------- */
+let ac=null,on=store.get('wb_snd')!=='0';
+const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
+function tone(f,d,type,vol,when,slide){const a=ctx();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.008);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,vol,when,hp){const a=ctx();if(!a)return;const t=a.currentTime+(when||0),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=hp||2400;f.Q.value=.8;g.gain.value=vol||.25;s.connect(f).connect(g).connect(a.destination);s.start(t)}
+let lastCard=0;
+const SFX=window.SFX=(k)=>{if(!on)return;
+  if(k==='tap')tone(520,.05,'triangle',.06);
+  else if(k==='card'){const n=performance.now();if(n-lastCard<55)return;lastCard=n;noise(.09,.22,0,3200)}
+  else if(k==='place'){tone(180,.08,'sine',.18,0,90);noise(.04,.15,0,1200)}
+  else if(k==='dice'){for(let i=0;i<7;i++){noise(.035,.28,i*.075,1800+Math.random()*1500);tone(900+Math.random()*500,.02,'square',.025,i*.075)}}
+  else if(k==='bell'){tone(1568,1.1,'sine',.22);tone(3136,.6,'sine',.07);tone(2350,.8,'sine',.05)}
+  else if(k==='step')tone(660+Math.random()*80,.05,'sine',.06);
+  else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.14,i*.12));tone(1047,.7,'triangle',.12,.5)}
+  else if(k==='good'){tone(784,.12,'triangle',.12);tone(1175,.2,'triangle',.12,.1)}
+  else if(k==='bad'){tone(300,.25,'sawtooth',.06,0,180)}
+};
+/* sound button in header */
+const tags=document.querySelector('header .tags');
+const sb=document.createElement('button');sb.type='button';sb.id='sndBtn';sb.setAttribute('aria-label','소리 켜고 끄기');
+const paint=()=>{sb.textContent=on?'🔊':'🔇'};paint();tags.insertBefore(sb,tags.firstChild);
+sb.addEventListener('click',()=>{on=!on;store.set('wb_snd',on?'1':'0');paint();if(on)SFX('good')});
+document.addEventListener('pointerdown',e=>{ctx();const b=e.target.closest('button');if(!b||b.disabled||b===sb)return;
+  if(b.classList.contains('bell'))SFX('bell');else if(b.dataset.a==='roll')SFX('dice');else SFX('tap')},true);
+/* ---------- motion: deal in new cards, cheer for winners ---------- */
+const SEL='.kc,.fcard,.ani,.zc,.ct,.tt,.lword,.card,.zbed .slot,.c .tk svg';
+const STRIP=/\b(sel|tg|pick|lift|drop|hl|now|on|cur|pop|hintset|fresh|mine)\b/g;
+let prev=new Map(),prevWin='',raf=0;
+const sig=el=>{const r=el.closest('[id]');return (r?r.id:'')+'|'+el.tagName+'|'+(el.getAttribute('class')||'').replace(STRIP,'').replace(/\s+/g,' ').trim()+'|'+el.textContent.trim().slice(0,40)+'|'+(el.tagName==='svg'?(el.closest('.c')?[...el.closest('.board')?.children||[]].indexOf(el.closest('.c')):''):'')};
+function scan(){raf=0;
+  const els=[...document.querySelectorAll(SEL)].filter(e=>(e.offsetParent!==null||e.tagName==='svg')&&!e.closest('.tghost,.csheet'));
+  const cur=new Map(),run=new Map();let fresh=0,step=0;
+  for(const el of els){const s=sig(el);cur.set(s,(cur.get(s)||0)+1);const k=run.get(s)||0;run.set(s,k+1);
+    if(k>=(prev.get(s)||0)){if(el.tagName==='svg'){if(prev.size)step=1}else{el.classList.add('pop');fresh++}}}
+  if(fresh&&prev.size)SFX('card');else if(step)SFX('step');
+  prev=cur;
+  // winner
+  const h=[...document.querySelectorAll('h2,.tmsg')].filter(e=>e.offsetParent!==null).map(e=>e.textContent).find(t=>/승리|우승/.test(t))||'';
+  if(h&&h!==prevWin){const el=[...document.querySelectorAll('h2,.tmsg')].find(e=>e.textContent===h);el&&el.classList.add('popwin');SFX('win');confetti()}
+  prevWin=h;
+}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff4f7a','#ffcf33','#2fbf63','#3aa0ff','#b36bff','#ff8a3d'];
+  for(let i=0;i<60;i++){const d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%cs.length];d.style.setProperty('--dx',(Math.random()*160-80)+'px');d.style.setProperty('--r',(Math.random()*900-450)+'deg');d.style.animationDuration=(1.8+Math.random()*1.6)+'s';d.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(scan)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
 </script>
 
 </body>
