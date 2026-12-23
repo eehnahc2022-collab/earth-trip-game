@@ -101,8 +101,9 @@ header button{min-height:40px;padding:4px 12px;font-size:15px}
 </style>
 </head>
 <body>
-<header><h1>모여라 보드게임방</h1><div class="tags"><span class="tag" id="roomTag" hidden></span><span class="tag" id="netTag" hidden></span><span class="tag" id="timeTag" hidden></span><button id="rulesBtn" type="button" hidden>규칙</button><button id="lobbyBtn" type="button" hidden>새 게임</button><button id="leaveBtn" type="button" hidden>나가기</button></div></header>
+<header><h1>모여라 보드게임방</h1><div class="tags"><span class="tag" id="roomTag" hidden></span><span class="tag" id="netTag" hidden></span><span class="tag" id="timeTag" hidden></span><button id="qrBtn" type="button">QR</button><button id="rulesBtn" type="button" hidden>규칙</button><button id="lobbyBtn" type="button" hidden>새 게임</button><button id="leaveBtn" type="button" hidden>나가기</button></div></header>
 
+<div class="rulesbox" id="qrBox" hidden><div class="panel" style="justify-items:center;text-align:center"><h2>패드로 찍고 들어와요</h2><img src="qr.png" alt="게임방 QR" style="width:min(70vmin,460px);height:auto;border-radius:12px;background:#fff;padding:6px"><p style="margin:0;font-size:17px;word-break:break-all">eehnahc2022-collab.github.io/earth-trip-game</p><p class="sm" style="margin:0;color:var(--soft)">같은 게임, 같은 방 번호를 고르면 함께 해요.</p><button type="button" class="go" id="qrClose">닫기</button></div></div>
 <div class="rulesbox" id="rulesBox" hidden><div class="panel"><h2>게임 규칙</h2><div id="rulesBody"></div><button type="button" class="go" id="rulesClose">닫기</button></div></div>
 <div class="wrap">
   <form class="panel" id="join">
@@ -274,6 +275,7 @@ function wake(on){wlOn=on;try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wlOn)wake(true)});
 $('rulesBtn').addEventListener('click',()=>{const root=GROOT[S.mode]?$(GROOT[S.mode]):$('lobby');const ul=root&&root.querySelector('ul.rules');$('rulesBody').innerHTML='';if(ul)$('rulesBody').appendChild(ul.cloneNode(true));$('rulesBox').hidden=false});
 $('rulesClose').addEventListener('click',()=>{$('rulesBox').hidden=true});
+$('qrBtn').addEventListener('click',()=>{$('qrBox').hidden=false});$('qrClose').addEventListener('click',()=>{$('qrBox').hidden=true});$('qrBox').addEventListener('click',e=>{if(e.target===$('qrBox'))$('qrBox').hidden=true});
 $('rulesBox').addEventListener('click',e=>{if(e.target===$('rulesBox'))$('rulesBox').hidden=true});
 (()=>{let L=null;try{L=JSON.parse(store.get('wb_last')||'null')}catch(e){}
   if(!L||!GNAME[L.g]||!(L.rm>=1&&L.rm<=8)||Date.now()-L.t>3*3600e3||!(store.get('wb_nm')||L.sp))return;
