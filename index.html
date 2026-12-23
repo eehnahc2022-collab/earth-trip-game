@@ -109,7 +109,7 @@ header button{min-height:40px;padding:4px 12px;font-size:15px}
   <form class="panel" id="join">
     <button type="button" class="go" id="rejoinBtn" hidden></button>
     <h2>어떤 게임을 할까요?</h2>
-    <div class="gamepick" id="gpick"><button type="button" data-g="travel" class="sel">지구 한 바퀴 여행<br><small>보드게임 · 2~5명</small></button><button type="button" data-g="snow">눈싸움 대작전<br><small>숨은 역할 카드게임 · 4~7명</small></button><button type="button" data-g="fruit">다섯이면 땡!<br><small>과일 종치기 · 2~6명</small></button><button type="button" data-g="sleep">잠꾸러기 동물 깨우기<br><small>카드게임 · 덧셈식 · 2~5명</small></button><button type="button" data-g="king">꼴찌에서 왕까지<br><small>손패 털기 계급 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="liar">라이어 찾기<br><small>말로 하는 추리 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="code">숫자 암호 풀기<br><small>숨은 숫자 맞히기 · 2~4명</small></button><button type="button" data-g="tile">숫자 타일 맞추기<br><small>타일 묶어 내려놓기 · 2~4명</small></button><button type="button" data-g="mafia">마피아 게임<br><small>밤과 낮 추리 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="omok">오목<br><small>둘이서 · 컴퓨터와도 · 2명</small></button><button type="button" data-g="wolf">하룻밤 늑대 마을<br><small>역할이 바뀌는 추리 · 1명부터 (로봇과 함께)</small></button></div>
+    <div class="gamepick" id="gpick"><button type="button" data-g="travel" class="sel">지구 한 바퀴 여행<br><small>보드게임 · 2~5명</small></button><button type="button" data-g="snow">눈싸움 대작전<br><small>숨은 역할 카드게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="fruit">다섯이면 땡!<br><small>과일 종치기 · 2~6명</small></button><button type="button" data-g="sleep">잠꾸러기 동물 깨우기<br><small>카드게임 · 덧셈식 · 2~5명</small></button><button type="button" data-g="king">꼴찌에서 왕까지<br><small>손패 털기 계급 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="liar">라이어 찾기<br><small>말로 하는 추리 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="code">숫자 암호 풀기<br><small>숨은 숫자 맞히기 · 2~4명</small></button><button type="button" data-g="tile">숫자 타일 맞추기<br><small>타일 묶어 내려놓기 · 2~4명</small></button><button type="button" data-g="mafia">마피아 게임<br><small>밤과 낮 추리 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="omok">오목<br><small>둘이서 · 컴퓨터와도 · 2명</small></button><button type="button" data-g="wolf">하룻밤 늑대 마을<br><small>역할이 바뀌는 추리 · 1명부터 (로봇과 함께)</small></button></div>
     <label>내 이름<input type="text" id="nmIn" maxlength="6" autocomplete="off" placeholder="이름"></label>
     <div><div id="rmLabel">방 번호 (같은 번호끼리 한 판, 2~5명)</div><div class="seg" id="rooms"></div></div>
     <label class="chk"><input type="checkbox" id="spIn"> 구경만 할래요 (선생님 화면)</label>
@@ -229,7 +229,7 @@ const drawRooms=()=>[...$('rooms').children].forEach(b=>b.classList.toggle('sel'
 drawRooms();
 $('rooms').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.rm=+b.dataset.rm;drawRooms()}});
 $('nmIn').value=store.get('wb_nm')||'';
-$('gpick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.game=b.dataset.g;[...$('gpick').children].forEach(x=>x.classList.toggle('sel',x===b));$('localBtn').hidden=!['travel','omok'].includes(S.game);$('rmLabel').textContent='방 번호 (같은 번호끼리 한 판, '+({snow:'4~7명',fruit:'2~6명',sleep:'2~5명',king:'사람이 적으면 로봇이 채워요',liar:'사람이 적으면 로봇이 채워요',code:'2~4명',tile:'2~4명',omok:'2명, 나머지는 구경',mafia:'사람이 적으면 로봇이 채워요',wolf:'사람이 적으면 로봇이 채워요',travel:'2~5명'})[S.game]+')'});
+$('gpick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.game=b.dataset.g;[...$('gpick').children].forEach(x=>x.classList.toggle('sel',x===b));$('localBtn').hidden=!['travel','omok'].includes(S.game);$('rmLabel').textContent='방 번호 (같은 번호끼리 한 판, '+({snow:'사람이 적으면 로봇이 채워요',fruit:'2~6명',sleep:'2~5명',king:'사람이 적으면 로봇이 채워요',liar:'사람이 적으면 로봇이 채워요',code:'2~4명',tile:'2~4명',omok:'2명, 나머지는 구경',mafia:'사람이 적으면 로봇이 채워요',wolf:'사람이 적으면 로봇이 채워요',travel:'2~5명'})[S.game]+')'});
 $('join').addEventListener('submit',e=>{e.preventDefault();const nm=$('nmIn').value.trim().slice(0,6);S.sp=$('spIn').checked;if(!nm&&!S.sp){$('joinMsg').textContent='이름을 써 주세요.';$('nmIn').focus();return}S.nm=nm||'선생님';store.set('wb_nm',nm);enterRoom()});
 async function enterRoom(){
   S.mode='room';$('joinMsg').textContent='연결하는 중이에요…';
@@ -586,14 +586,32 @@ const GOAL={chief:'장난꾸러기와 외톨이를 모두 아웃시키세요!',a
 
 /* ---------- net ---------- */
 let pid=store.get('wb_pid');if(!pid){pid=Math.random().toString(36).slice(2,12);store.set('wb_pid',pid)}
-const S={on:false,net:null,mine:{},G:null,sel:-1,disc:[],nm:'',sp:false,rm:1};
+const S={on:false,net:null,mine:{},G:null,sel:-1,disc:[],nm:'',sp:false,rm:1,bots:-1};
+const BOTN=['로봇 가온','로봇 나래','로봇 다온','로봇 라온','로봇 마루','로봇 바다','로봇 사랑','로봇 아라'];
+const isBot=p=>p.id.startsWith('BOT');
+const botsN=n=>S.bots<0?Math.max(0,5-n):S.bots;
+let botT=0;
+function botTurn(){const G=S.G;if(!G||G.ph!=='play')return;const ms=members();if(!ms.length||!ms[0].me)return;
+  const who=G.step==='resp'&&G.pend?G.pend.q[0]:G.cur;if(who==null||!isBot(G.pl[who])||botT)return;const v=G.v;
+  botT=setTimeout(()=>{botT=0;const G=S.G;if(!G||G.v!==v||G.ph!=='play')return;const me=G.cur,p=G.pl[me];
+    if(G.step==='resp'){const t=G.pl[G.pend.q[0]];act(t.hand.includes('dodge')?'dodge':'take');return}
+    if(G.step==='disc'){const k=p.hand.length-Math.max(0,p.hp);const order=p.hand.map((c,i)=>[c,i]).sort((a,b)=>({ball:3,dodge:1,choco:0,bomb:2,grab:4,glove:5,fort:5})[b[0]]-({ball:3,dodge:1,choco:0,bomb:2,grab:4,glove:5,fort:5})[a[0]]);act('disc',order.slice(0,k).map(x=>x[1]));return}
+    const H=p.hand,al=alive(G).filter(i=>i!==me);
+    const foe=i=>{const r=p.role,tr=G.pl[i].role;if(r==='prank')return tr==='chief'||Math.random()<.3;if(r==='chief'||r==='aide')return tr!=='chief'&&tr!=='aide'||(r==='chief'&&Math.random()<.2&&tr==='aide');return true};
+    let k;
+    if((k=H.findIndex(c=>KIND[c].eq&&!p.eq.includes(c)))>=0){act('play',k);return}
+    if(p.hp<p.max&&(k=H.indexOf('choco'))>=0){act('play',k);return}
+    if((k=H.indexOf('grab'))>=0){const t=al.filter(i=>dist(G,me,i)<=1&&G.pl[i].hand.length&&foe(i));if(t.length){act('play',k,t[rnd(t.length)]);return}}
+    if(!G.thrown&&(k=H.indexOf('ball'))>=0){const t=al.filter(i=>dist(G,me,i)<=reach(G,me));const f=t.filter(foe);const c=f.length?f:(p.role==='lone'?t:[]);if(c.length){const ch=c.find(i=>G.pl[i].role==='chief'&&p.role!=='aide'&&p.role!=='chief');act('play',k,ch!=null?ch:c[rnd(c.length)]);return}}
+    if((k=H.indexOf('bomb'))>=0&&(p.role==='prank'||p.role==='lone')){act('play',k);return}
+    act('end')},800+Math.random()*600)}
 function setMine(p){Object.assign(S.mine,p);if(S.net)S.net.presence(JSON.parse(JSON.stringify(p))).catch(()=>{})}
 function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peers()){if(p.kind==='agent'||p.sameTab)continue;a.push({me:false,pr:p.presence||{}})}return a}
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=4&&g.pl.length<=7&&Array.isArray(g.deck)));
 function bestG(){let b=null;for(const p of list()){const g=p.pr.s;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
 function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({s:S.G})}
-function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({s:G});draw()}
+function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({s:G});draw();botTurn()}
 window.snowEnter=(net,nm,sp,rm)=>{document.querySelector('h1').textContent='눈싸움 대작전';S.on=true;S.net=net;S.nm=nm;S.sp=sp;S.rm=rm;S.G=null;S.mine={};setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>{onState();keep()},()=>{});$('sb').hidden=false;onState()};
 window.snowLeave=()=>{document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('sb').hidden=true};
 window.snowAgain=()=>{if(S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
@@ -671,19 +689,21 @@ function act(a,x,y){
 /* ---------- view ---------- */
 function myIdx(G){return G.pl.findIndex(p=>p.id===pid)}
 const present=id=>members().some(m=>m.pid===id);
-function canAct(G,i){return i>=0&&(G.pl[i].id===pid||!present(G.pl[i].id))}
+function canAct(G,i){return i>=0&&!isBot(G.pl[i])&&(G.pl[i].id===pid||!present(G.pl[i].id))}
 function onState(){
-  if(!S.on)return;const g=bestG();if(g&&(!S.G||g.v>=S.G.v))S.G=g;draw();
+  if(!S.on)return;const g=bestG();if(g&&(!S.G||g.v>=S.G.v))S.G=g;draw();botTurn();
 }
 function drawLobby(){
   $('sbLobby').hidden=false;$('sbGame').hidden=true;
   const ms=members(),pl=ms.filter(m=>!m.sp),host=ms[0]&&ms[0].me;
   $('sbWho').innerHTML=ms.map(m=>`<span style="padding-left:12px">${esc(m.nm)}${m.me?' (나)':''}${m.sp?' · 구경':pl.indexOf(m)>=7?' · 자리 없음':''}</span>`).join('');
   $('sbLobbyTitle').textContent=`눈싸움 대작전 · ${S.rm}번 방 · ${Math.min(pl.length,7)}명`;
-  $('sbStart').hidden=!host;$('sbStart').disabled=pl.length<4;
-  $('sbLobbyMsg').textContent=pl.length<4?`4명 이상 모여야 해요. (지금 ${pl.length}명)`:host?'':'처음 들어온 사람이 시작해요.';
+  const bn=Math.min(botsN(pl.length),7-Math.min(pl.length,7));
+  $('sbStart').hidden=!host;$('sbStart').disabled=!pl.length||pl.length+bn<4;
+  $('sbLobbyMsg').innerHTML=(host?`<span style="color:var(--ink)">컴퓨터 친구 (사람 ${pl.length}명 + 컴퓨터 ${bn}명)</span><span class="seg" id="sbBots" style="display:flex;margin:6px 0">${[-1,0,1,2,3,4,5,6].map(v=>`<button type="button" data-bv="${v}" class="${S.bots===v?'sel':''}">${v<0?'알아서':v+'명'}</button>`).join('')}</span>`:'')+(pl.length+bn<4?'사람과 컴퓨터를 합쳐 4명 이상이어야 해요.':host?'':'처음 들어온 사람이 시작해요.');
 }
-$('sbStart').addEventListener('click',()=>{const pl=members().filter(m=>!m.sp).slice(0,7);if(pl.length<4)return;publish(newGame(pl))});
+$('sbLobbyMsg').addEventListener('click',e=>{const b=e.target.closest('[data-bv]');if(b){S.bots=+b.dataset.bv;drawLobby()}});
+$('sbStart').addEventListener('click',()=>{const hum=members().filter(m=>!m.sp).slice(0,7);const pl=hum.map(m=>({pid:m.pid,nm:m.nm}));const bn=Math.min(botsN(hum.length),7-hum.length);for(let k=0;k<bn;k++)pl.push({pid:'BOT'+k,nm:BOTN[k]});if(!hum.length||pl.length<4)return;publish(newGame(pl))});
 const hearts=p=>'❄'.repeat(Math.max(0,p.hp))+`<i>${'❄'.repeat(Math.max(0,p.max-p.hp))}</i>`;
 function draw(){
   const G=S.G;
