@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>모여라 보드게임방</title>
 <meta name="claude:search" content="2~5명이 각자 패드로 같은 방에 들어와 함께 하는 세계 도시 주사위 보드게임입니다. 주사위 두 개를 굴려 16개 도시의 땅을 사고 별장·빌딩·호텔을 지어 통행료를 받으며, 더블, 공항 대기, 열기구 여행, 기부함, 여행 카드가 있습니다. 한 기기로 돌아가며 할 수도 있습니다. 4~7명이 숨은 역할을 받아 눈뭉치를 던지는 카드게임 눈싸움 대작전, 같은 과일이 다섯 개면 종을 치는 순발력 게임 다섯이면 땡!, 잠든 동물을 깨우고 덧셈식으로 카드를 버리는 잠꾸러기 동물 깨우기, 작은 숫자로 손패를 털어 왕이 되는 꼴찌에서 왕까지도 들어 있습니다. 땅따먹기·도시 여행 보드게임과 비슷한 초등학생용 게임입니다.">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="peerjs.min.js"></script>
 <script src="peer_room.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -234,7 +234,7 @@ async function enterRoom(){
   S.mode='room';$('joinMsg').textContent='연결하는 중이에요…';
   const room=await Promise.race([getRoom(),wait(15000).then(()=>null)]);
   let nr=null;if(room){try{nr=await room.join(({snow:'sb-',fruit:'ft-',sleep:'sq-',king:'dm-',liar:'lr-',code:'dc-',tile:'rt-',omok:'om-',mafia:'mf-',wolf:'ww-',travel:'wb-'})[S.game]+S.rm)}catch(e){nr=null}}
-  if(!nr){S.mode=null;$('joinMsg').textContent='다른 패드와 연결할 수 없어요. 인터넷 연결을 확인하고 다시 눌러 보세요. 그동안 "이 기기 하나로" 할 수 있어요.';return}
+  if(!nr){S.mode=null;$('joinMsg').textContent=(window.roomErrText?roomErrText():'다른 패드와 연결할 수 없어요. 다시 눌러 보세요.');return}
   S.net=nr;$('joinMsg').textContent='';store.set('wb_last',JSON.stringify({g:S.game,rm:S.rm,sp:S.sp?1:0,t:Date.now()}));$('rejoinBtn').hidden=true;$('rulesBtn').hidden=false;wake(true);
   $('join').hidden=true;$('leaveBtn').hidden=false;$('roomTag').hidden=false;$('roomTag').textContent=S.rm+'번 방';$('netTag').hidden=false;$('netTag').textContent='연결됨';
   if(S.game!=='travel'){S.mode=S.game;show('none');$('lobbyBtn').hidden=false;window[S.game+'Enter'](nr,S.nm,S.sp,S.rm);return}

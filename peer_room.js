@@ -19,7 +19,7 @@
       return new Promise((res,rej)=>{
         peer=new Peer(hubId,window.PEER_OPTS||{});
         peer.on('open',()=>{hub=true;res()});
-        peer.on('error',e=>{if(!hub)rej(e)});
+        peer.on('error',e=>{if(!hub){if(e&&e.type!=='unavailable-id')window.__roomErr='server';rej(e)}});
         peer.on('connection',c=>{
           c.on('data',d=>{if(!d)return;if(d.t==='ping'){seen.set(d.k,Date.now());return}if(d.t==='p'){seen.set(d.k,Date.now());others.set(d.k,d.p);conns.set(d.k,c);rebuild();hubBroadcast()}});
           c.on('close',()=>{for(const[k,v]of conns)if(v===c){conns.delete(k);others.delete(k)}rebuild();hubBroadcast()});
@@ -32,16 +32,21 @@
         peer=new Peer(window.PEER_OPTS||{});
         peer.on('open',()=>{
           hubConn=peer.connect(hubId,{reliable:true});
-          const to=setTimeout(()=>rej(new Error('timeout')),8000);
+          const to=setTimeout(()=>{window.__roomErr='p2p';rej(new Error('timeout'))},15000);
           hubConn.on('open',()=>{clearTimeout(to);lastHub=Date.now();hubConn.send({t:'p',k:me,p:myPres});res()});
           hubConn.on('data',d=>{lastHub=Date.now();if(d&&d.t==='all'){others.clear();for(const k in d.all)if(k!==me)others.set(k,d.all[k]);rebuild()}});
           hubConn.on('close',()=>{if(closed||!hubConn||hubConn.peer!==hubId)return;hubConn=null;others.clear();rebuild();retry()});
         });
-        peer.on('error',e=>rej(e));
+        peer.on('error',e=>{window.__roomErr=e&&e.type==='peer-unavailable'?'retry':(e&&/network|server|socket/.test(e.type)?'server':'p2p');rej(e)});
       });
     }
     async function connect(){
-      try{await becomeHub()}catch(e){try{peer&&peer.destroy()}catch(_){}await becomeGuest()}
+      window.__roomErr='';
+      for(let k=0;k<2;k++){
+        try{await becomeHub();return}catch(e){try{peer&&peer.destroy()}catch(_){}}
+        if(window.__roomErr==='server')throw new Error('server');
+        try{await becomeGuest();return}catch(e){try{peer&&peer.destroy()}catch(_){}if(k)throw e;await new Promise(r=>setTimeout(r,800+Math.random()*800))}
+      }
     }
     async function retry(){
       if(retrying)return;retrying=true;
@@ -69,5 +74,10 @@
     return connect().then(()=>api);
   }
   const room={join:makeRoom};
+  window.roomErrText=()=>{const e=window.__roomErr;
+    if(typeof Peer==='undefined')return '연결 프로그램을 불러오지 못했어요. 인터넷이 되는지 확인하고 새로고침해 보세요. 그동안 "이 기기 하나로" 할 수 있어요.';
+    if(e==='server')return '연결 서버에 닿지 못했어요. 학교 인터넷에서 막혔을 수 있어요. 휴대폰 핫스팟으로 바꿔 보거나, 그동안 "이 기기 하나로" 해요.';
+    if(e==='p2p')return '방은 찾았지만 패드끼리 직접 연결이 막혔어요. 학교 와이파이가 기기끼리 연결을 막는 경우예요. 모두 같은 휴대폰 핫스팟에 연결하면 대부분 돼요.';
+    return '다른 패드와 연결하지 못했어요. 잠깐 뒤 다시 눌러 보세요. 그동안 "이 기기 하나로" 할 수 있어요.'};
   window.claude={use:async n=>n==='room'?room:null};
 })();
