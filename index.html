@@ -1945,6 +1945,48 @@ window.__tileCheck=check;
 .mtab{display:grid;gap:4px;font-size:17px}
 </style>
 
+
+<style>
+#noteBtn{position:fixed;left:12px;bottom:12px;z-index:60;font-size:19px;padding:10px 16px;border-radius:999px;background:#fff7d6;color:#3a2a10;border:3px solid #3a2a10;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#noteBox{position:fixed;inset:auto 0 0 0;max-height:78dvh;overflow:auto;z-index:61;background:#fffbe9;color:#22201c;border-top:5px solid #3a2a10;border-radius:20px 20px 0 0;padding:12px 12px 18px;box-shadow:0 -10px 30px rgba(0,0,0,.45);
+  background-image:repeating-linear-gradient(#fffbe9 0 33px,#e6dcb8 33px 34px)}
+#noteBox h3{margin:0 0 4px;font-size:21px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#noteBox .nsm{font-size:14px;color:#6b5a3a;margin:0 0 8px}
+#noteBox .nrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #c9b98c}
+#noteBox .nnm{min-width:96px;font-weight:700;font-size:18px}
+#noteBox .nnm.dead{text-decoration:line-through;opacity:.5}
+#noteBox .nrow.nmid .nnm{color:#7a4a00}
+#noteBox button.nc{font-size:16px;padding:5px 10px;border-radius:999px;border:2px solid #b9a77a;background:#fff;color:#22201c;box-shadow:none;min-height:0}
+#noteBox button.nc.s1{background:#ffcf33;border-color:#8a6400;font-weight:700}
+#noteBox button.nc.s1::after{content:' ?'}
+#noteBox button.nc.s2{background:#eee;color:#999;text-decoration:line-through;border-color:#ccc}
+#noteBox .nbar{display:flex;gap:8px}
+#noteBox .nbar button{font-size:16px;padding:6px 12px}
+</style>
+<script>
+{
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const btn=document.createElement('button');btn.id='noteBtn';btn.type='button';btn.textContent='📝 추리 메모';btn.hidden=true;document.body.appendChild(btn);
+const box=document.createElement('div');box.id='noteBox';box.hidden=true;document.body.appendChild(box);
+let cur=null,data={};
+const load=k=>{try{return JSON.parse(store.get('wb_note')||'{}')[k]||{}}catch(e){return{}}};
+const save=()=>{if(!cur)return;let all={};try{all=JSON.parse(store.get('wb_note')||'{}')}catch(e){}all={[cur.key]:data};store.set('wb_note',JSON.stringify(all))};
+function render(){if(!cur)return;
+  box.innerHTML=`<h3><span>📝 나만 보는 추리 메모</span><span class="nbar"><button type="button" id="noteClr" class="no">지우기</button><button type="button" id="noteX" class="go">닫기</button></span></h3>
+  <p class="nsm">역할을 한 번 누르면 <b>노란색 = 의심</b>, 두 번 누르면 <s>줄 = 아님</s>, 세 번 누르면 지워져요. 친구에게는 안 보여요.</p>
+  ${cur.rows.map((r,i)=>`<div class="nrow ${r.mid?'nmid':''}"><span class="nnm ${r.dead?'dead':''}">${esc(r.label)}</span>${cur.roles.map(([k,e,n])=>{const v=(data[i]||{})[k]||0;return`<button type="button" class="nc s${v}" data-r="${i}" data-k="${k}">${e} ${esc(n)}</button>`}).join('')}</div>`).join('')}`}
+window.NOTE={show(o){const same=cur&&cur.key===o.key;cur=o;if(!same)data=load(o.key);btn.hidden=false;if(!box.hidden)render()},
+  hide(){cur=null;btn.hidden=true;box.hidden=true}};
+btn.addEventListener('click',()=>{box.hidden=!box.hidden;if(!box.hidden)render()});
+box.addEventListener('click',e=>{
+  if(e.target.closest('#noteX')){box.hidden=true;return}
+  if(e.target.closest('#noteClr')){data={};save();render();return}
+  const c=e.target.closest('[data-r]');if(!c)return;const r=c.dataset.r,k=c.dataset.k;data[r]=data[r]||{};data[r][k]=((data[r][k]||0)+1)%3;
+  if(data[r][k]===1&&cur.one)for(const kk in data[r])if(kk!==k&&data[r][kk]===1)data[r][kk]=0;
+  save();render()});
+}
+</script>
 <div id="mf" hidden>
   <div class="panel" id="mLobby" hidden>
     <h2 id="mLobbyTitle">마피아 게임</h2>
@@ -1995,14 +2037,14 @@ function narrate(G){if(!G||G.ph!=='play'){S.ns='';return}const sig=G.round+':'+G
   else if(G.step==='end'){if(G.exec)narr(G.exec.i>=0?'m_out':'m_tie',win());else narr(G.last&&G.last.died>=0?'m_dead':'m_safe',win())}}
 function intent(p){setMine({mi:Object.assign({},S.mine.mi||{},p)});onState()}
 window.mafiaEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};S.sp=sp;document.querySelector('h1').textContent='마피아 게임';setMine({pid,nm,sp:sp?1:0,j:Date.now(),mi:{}});net.onPeers(()=>{onState();keep()},()=>{});$('mf').hidden=false;onState()};
-window.mafiaLeave=()=>{document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('mf').hidden=true;$('mf').classList.remove('night')};
+window.mafiaLeave=()=>{NOTE.hide();document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('mf').hidden=true;$('mf').classList.remove('night')};
 window.mafiaAgain=()=>{if(amHost()&&S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function newGame(ms,cfg){
   const n=ms.length,mf=n<=5?1:n<=8?2:3;
   const roles=[...Array(mf).fill('mafia'),'police','doctor'];while(roles.length<n)roles.push('citizen');
   for(let i=n-1;i>0;i--){const j=rnd(i+1);[roles[i],roles[j]]=[roles[j],roles[i]]}
-  return{ph:'play',cfg:clone(cfg),round:1,pl:ms.map((m,i)=>({id:m.pid,nm:m.nm,role:roles[i],alive:1})),step:'night',acts:{},votes:{},info:{},last:null,exec:null,win:null,log:['첫 번째 밤이 됐어요.']};
+  return{ph:'play',gid:Math.random().toString(36).slice(2,8),cfg:clone(cfg),round:1,pl:ms.map((m,i)=>({id:m.pid,nm:m.nm,role:roles[i],alive:1})),step:'night',acts:{},votes:{},info:{},last:null,exec:null,win:null,log:['첫 번째 밤이 됐어요.']};
 }
 const key=G=>G.round+':'+G.step;
 const aliveIdx=G=>G.pl.map((p,i)=>p.alive?i:-1).filter(i=>i>=0);
@@ -2072,9 +2114,10 @@ const botsN=n=>S.cfg.bots<0?autoBots(n):S.cfg.bots;
 $('mStart').addEventListener('click',()=>{const pl=members().filter(m=>!m.sp).slice(0,MAX);const all=withBots(pl,botsN(pl.length));if(!pl.length||all.length<4)return;S.show=false;publish(newGame(all,S.cfg))});
 function sayHTML(G){return (G.say||[]).filter(x=>G.pl[x.i].alive).map(x=>`<div style="background:#eef6ff;color:#22201c;border:3px solid var(--line);border-radius:14px;padding:6px 12px;font-size:17px;text-align:left">🤖 ${esc(G.pl[x.i].nm)}: ${esc(x.t)}</div>`).join('')}
 function draw(){
-  const G=S.G;if(!G||G.ph==='lobby'){drawLobby();return}
+  const G=S.G;if(!G||G.ph==='lobby'){NOTE.hide();drawLobby();return}
   $('mLobby').hidden=true;$('mGame').hidden=false;
   const mi=G.pl.findIndex(p=>p.id===pid),me=G.pl[mi],seeAll=mi<0||!me.alive||G.step==='end';
+  if(mi>=0&&G.step!=='end')NOTE.show({key:'mf'+(G.gid||G.pl.map(p=>p.id).join('')),one:true,rows:G.pl.map((p,i)=>i===mi?null:{label:p.nm,dead:!p.alive}).filter(Boolean),roles:[['mafia','🕶️','마피아'],['police','👮','경찰'],['doctor','🩺','의사'],['citizen','🙂','시민']]});else NOTE.hide();
   $('mf').classList.toggle('night',G.step==='night');
   const ppl=G.pl.map((p,i)=>`<span class="${p.alive?'':'dead'}">${esc(p.nm)}${i===mi?' (나)':''}${seeAll?' · '+RN[p.role]:(!p.alive&&G.cfg.reveal&&G.exec&&G.exec.i===i)?' · '+RN[p.role]:''}</span>`).join('');
   let card='';
@@ -2218,7 +2261,7 @@ function narrate(G){if(!G||G.ph!=='play'){S.ns='';return}const sig=G.gid+':'+G.s
   if(G.step==='night')narr('w_night');else if(G.step==='day')narr('w_day');else if(G.step==='vote')narr('w_vote');else if(G.step==='end')narr(G.res.win==='wolf'?'w_win_w':'w_win_v')}
 function intent(p){setMine({wi:Object.assign({},S.mine.wi||{},p)});onState()}
 window.wolfEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};document.querySelector('h1').textContent='하룻밤 늑대 마을';setMine({pid,nm,sp:sp?1:0,j:Date.now(),wi:{}});net.onPeers(()=>{onState();keep()},()=>{});$('ww').hidden=false;onState()};
-window.wolfLeave=()=>{document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('ww').hidden=true;$('ww').classList.remove('night')};
+window.wolfLeave=()=>{NOTE.hide();document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('ww').hidden=true;$('ww').classList.remove('night')};
 window.wolfAgain=()=>{if(amHost()&&S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function deck(n){const d=['wolf','wolf','seer','robber','trouble'];if(n>=4)d.push('drunk');if(n>=5)d.push('owl');while(d.length<n+3)d.push('villager');return d}
@@ -2289,9 +2332,10 @@ function nightUI(G,mi){
   S.pendingV=v;return h+`<button class="go" id="wOk" ${ok?'':'disabled'}>${r==='wolf'&&v&&v.c==null||r==='villager'||r==='owl'?'확인했어요':'이렇게 할래요'}</button>`;
 }
 function draw(){
-  const G=S.G;if(!G||G.ph==='lobby'){drawLobby();return}
+  const G=S.G;if(!G||G.ph==='lobby'){NOTE.hide();drawLobby();return}
   $('wLobby').hidden=true;$('wGame').hidden=false;
   const mi=G.pl.findIndex(p=>p.id===pid),end=G.step==='end';
+  if(mi>=0&&!end){const used=[...new Set(G.start.concat(G.center0))];NOTE.show({key:'ww'+G.gid,one:true,rows:G.pl.map((p,i)=>({label:i===mi?p.nm+' (나)':p.nm})).concat([0,1,2].map(c=>({label:`가운데 ${c+1}번`,mid:1}))),roles:Object.keys(RN).filter(k=>used.includes(k)).map(k=>[k,RE[k],RN[k]])})}else NOTE.hide();
   $('ww').classList.toggle('night',G.step==='night');
   let card='';
   if(mi>=0){const r=G.start[mi];card=`<div class="wbox"><div class="wrole ${r==='wolf'?'wolf':''} ${S.show?'':'hide'}" id="wRole"><span class="sm">밤에 받은 내 카드</span><b>${RE[r]} ${RN[r]}</b><span class="sm">${RD[r]}</span></div><p class="sm">${S.show?'다 봤으면 눌러서 가려요.':'눌러서 내 카드 보기 (친구가 못 보게!)'}</p>${G.info[mi]&&S.show?G.info[mi].map(t=>`<div class="winfo">${esc(t)}</div>`).join(''):''}</div>`}
