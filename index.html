@@ -597,13 +597,23 @@ function botTurn(){const G=S.G;if(!G||G.ph!=='play')return;const ms=members();if
     if(G.step==='resp'){const t=G.pl[G.pend.q[0]];act(t.hand.includes('dodge')?'dodge':'take');return}
     if(G.step==='disc'){const k=p.hand.length-Math.max(0,p.hp);const order=p.hand.map((c,i)=>[c,i]).sort((a,b)=>({ball:3,dodge:1,choco:0,bomb:2,grab:4,glove:5,fort:5})[b[0]]-({ball:3,dodge:1,choco:0,bomb:2,grab:4,glove:5,fort:5})[a[0]]);act('disc',order.slice(0,k).map(x=>x[1]));return}
     const H=p.hand,al=alive(G).filter(i=>i!==me);
-    const foe=i=>{const r=p.role,tr=G.pl[i].role;if(r==='prank')return tr==='chief'||Math.random()<.3;if(r==='chief'||r==='aide')return tr!=='chief'&&tr!=='aide'||(r==='chief'&&Math.random()<.2&&tr==='aide');return true};
+    /* 남의 숨은 역할은 안 봐요. 대장(공개)과 지금까지 누가 누구를 공격했는지만 보고 판단해요 */
+    const chief=G.pl.findIndex(q=>q.role==='chief'),A=G.atk||{},hit=(a,b)=>A[a+'>'+b]||0;
+    const susp=i=>{let v=hit(i,chief)*3;for(const k in A){const [a,b]=k.split('>').map(Number);if(a===i&&b!==chief&&hit(b,chief))v-=2*A[k];if(b===i&&a!==chief&&hit(a,chief))v-=1}return v};
+    const left=alive(G).length;
+    const foeScore=i=>{const r=p.role;
+      if(r==='prank')return i===chief?100:-susp(i)+(hit(i,me)?3:0); /* 대장 편으로 보이는 사람 */
+      if(r==='chief'||r==='aide')return i===chief?-100:susp(i)+(hit(i,me)?2:0);
+      /* 외톨이: 대장은 마지막까지 남겨요 */
+      return i===chief?(left<=2?100:-50):Math.abs(susp(i))+1};
+    const foe=i=>foeScore(i)>(p.role==='lone'?-10:0)||(p.role!=='aide'&&p.role!=='chief'&&Math.random()<.15&&i!==chief&&p.role!=='lone');
+    const best=arr=>arr.slice().sort((a,b)=>foeScore(b)-foeScore(a)||G.pl[a].hp-G.pl[b].hp)[0];
     let k;
     if((k=H.findIndex(c=>KIND[c].eq&&!p.eq.includes(c)))>=0){act('play',k);return}
     if(p.hp<p.max&&(k=H.indexOf('choco'))>=0){act('play',k);return}
-    if((k=H.indexOf('grab'))>=0){const t=al.filter(i=>dist(G,me,i)<=1&&G.pl[i].hand.length&&foe(i));if(t.length){act('play',k,t[rnd(t.length)]);return}}
-    if(!G.thrown&&(k=H.indexOf('ball'))>=0){const t=al.filter(i=>dist(G,me,i)<=reach(G,me));const f=t.filter(foe);const c=f.length?f:(p.role==='lone'?t:[]);if(c.length){const ch=c.find(i=>G.pl[i].role==='chief'&&p.role!=='aide'&&p.role!=='chief');act('play',k,ch!=null?ch:c[rnd(c.length)]);return}}
-    if((k=H.indexOf('bomb'))>=0&&(p.role==='prank'||p.role==='lone')){act('play',k);return}
+    if((k=H.indexOf('grab'))>=0){const t=al.filter(i=>dist(G,me,i)<=1&&G.pl[i].hand.length&&foe(i));if(t.length){act('play',k,best(t));return}}
+    if(!G.thrown&&(k=H.indexOf('ball'))>=0){const t=al.filter(i=>dist(G,me,i)<=reach(G,me));const f=t.filter(foe);if(f.length){act('play',k,best(f));return}}
+    if((k=H.indexOf('bomb'))>=0){const foes=al.filter(foe).length,frs=al.length-foes;if(p.role==='prank'||p.role==='lone'||foes>frs){act('play',k);return}}
     act('end')},800+Math.random()*600)}
 function setMine(p){Object.assign(S.mine,p);if(S.net)S.net.presence(JSON.parse(JSON.stringify(p))).catch(()=>{})}
 function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peers()){if(p.kind==='agent'||p.sameTab)continue;a.push({me:false,pr:p.presence||{}})}return a}
@@ -662,10 +672,10 @@ function act(a,x,y){
   if(a==='play'){
     if(G.step!=='main')return;const k=p.hand[x];if(!k)return;const K=KIND[k];
     if(k==='dodge')return;
-    if(k==='ball'){if(G.thrown||y==null||G.pl[y].out||y===me||dist(G,me,y)>reach(G,me))return;G.thrown=1;p.hand.splice(x,1);G.disc.push(k);G.pend={k:'ball',from:me,q:[y]};G.step='resp';log(G,`${p.nm} → ${G.pl[y].nm}에게 눈뭉치!`)}
+    if(k==='ball'){if(G.thrown||y==null||G.pl[y].out||y===me||dist(G,me,y)>reach(G,me))return;G.thrown=1;p.hand.splice(x,1);G.disc.push(k);G.atk=G.atk||{};G.atk[me+'>'+y]=(G.atk[me+'>'+y]||0)+1;G.pend={k:'ball',from:me,q:[y]};G.step='resp';log(G,`${p.nm} → ${G.pl[y].nm}에게 눈뭉치!`)}
     else if(k==='bomb'){p.hand.splice(x,1);G.disc.push(k);const al=alive(G),s=al.indexOf(me);G.pend={k:'bomb',from:me,q:al.slice(s+1).concat(al.slice(0,s))};G.step='resp';log(G,`${p.nm}: 눈 폭탄! 모두 피하세요!`)}
     else if(k==='choco'){if(p.hp>=p.max)return;p.hand.splice(x,1);G.disc.push(k);p.hp++;log(G,`${p.nm}: 핫초코로 눈송이 1개 회복`)}
-    else if(k==='grab'){if(y==null||y===me||G.pl[y].out||dist(G,me,y)>1||!G.pl[y].hand.length)return;p.hand.splice(x,1);G.disc.push(k);const t=G.pl[y];const c=t.hand.splice(rnd(t.hand.length),1)[0];p.hand.push(c);log(G,`${p.nm}: ${t.nm}의 카드를 슬쩍!`)}
+    else if(k==='grab'){if(y==null||y===me||G.pl[y].out||dist(G,me,y)>1||!G.pl[y].hand.length)return;p.hand.splice(x,1);G.disc.push(k);G.atk=G.atk||{};G.atk[me+'>'+y]=(G.atk[me+'>'+y]||0)+1;const t=G.pl[y];const c=t.hand.splice(rnd(t.hand.length),1)[0];p.hand.push(c);log(G,`${p.nm}: ${t.nm}의 카드를 슬쩍!`)}
     else if(K.eq){if(p.eq.includes(k))return;p.hand.splice(x,1);p.eq.push(k);log(G,`${p.nm}: ${K.n}을(를) 놓았어요`)}
   }
   else if(a==='dodge'||a==='take'){
@@ -1287,11 +1297,23 @@ function botTurn(){const G=S.G;if(!G||G.ph!=='play')return;const ms=members();if
   const v=G.v;botT=setTimeout(()=>{botT=0;const G=S.G;if(!G||G.v!==v||G.ph!=='play')return;const p=G.pl[who];
     if(G.step==='tax'){const k=G.tax[0].k;const idx=p.hand.map((c,i)=>[c,i]).filter(x=>x[0]!==W).slice(-k).map(x=>x[1]);if(idx.length<k){const all=p.hand.map((c,i)=>i).slice(-k);act('ret',all)}else act('ret',idx);return}
     const cnt={};p.hand.forEach((c,i)=>{(cnt[c]=cnt[c]||[]).push(i)});const stars=cnt[W]||[];
-    if(!G.trick){const ns=Object.keys(cnt).map(Number).filter(n=>n!==W).sort((a,b)=>b-a);if(ns.length){act('play',cnt[ns[0]]);return}act('play',stars);return}
+    const ns=Object.keys(cnt).map(Number).filter(n=>n!==W).sort((a,b)=>b-a),groups=ns.length+(stars.length?1:0);
+    /* 남은 묶음 수가 적은 사람이 있으면 더 세게 막아요(공개된 손패 수만 봐요) */
+    const danger=G.pl.some((q,j)=>j!==who&&q.hand.length&&q.hand.length<=3);
+    if(!G.trick){
+      if(!ns.length){act('play',stars);return}
+      if(groups<=2){ /* 거의 끝: 센 묶음으로 선을 잡고 나머지를 털어요 */
+        const last=ns[ns.length-1];act('play',stars.length&&groups===2?[...cnt[last],...stars]:cnt[last]);return}
+      /* 약한 숫자에 별을 붙여 크게 만들 수 있으면 함께 내요 */
+      const w=ns[0];act('play',stars.length&&cnt[w].length>=2&&p.hand.length>8?[...cnt[w],stars[0]]:cnt[w]);return}
     const need=G.trick.c,lim=G.trick.n;
-    const cands=Object.keys(cnt).map(Number).filter(n=>n!==W&&n<lim).sort((a,b)=>b-a);
-    for(const n of cands){if(cnt[n].length>=need){act('play',cnt[n].slice(0,need));return}}
-    if(p.hand.length<=need+3){for(const n of cands){if(cnt[n].length+stars.length>=need){act('play',[...cnt[n],...stars].slice(0,need));return}}}
+    const cands=ns.filter(n=>n<lim&&cnt[n].length>=need);
+    const late=p.hand.length<=need+4||groups<=3;
+    let pick=null,bs=-1e9;
+    for(const n of cands){const k=cnt[n].length;let sc=n*3-(k-need)*7+(k===need?10:0);if(n<=3&&!late&&!danger)sc-=40;if(sc>bs){bs=sc;pick=n}}
+    if(pick!=null&&(bs>-20||late||danger)){act('play',cnt[pick].slice(0,need));return}
+    if(late||danger){for(const n of ns.filter(n=>n<lim)){if(cnt[n].length+stars.length>=need){act('play',[...cnt[n],...stars].slice(0,need));return}}
+      if(stars.length>=need&&W<lim){act('play',stars.slice(0,need));return}}
     act('pass')},900+Math.random()*700)}
 function onState(){if(!S.on)return;const g=bestG();if(g&&(!S.G||g.v>=S.G.v))S.G=g;draw()}
 function drawLobby(){
@@ -1406,6 +1428,17 @@ function botHint(G,i){const used=Object.values(G.hints||{});const isL=i===G.liar
   if(isL&&G.cfg.mode==='blind'){return pickR(GENH)}
   const w=isL?G.alt:G.word;const hs=(HINTS[w]||['음… 잘 모르겠어요']).filter(h=>!used.includes(h));return pickR(hs.length?hs:HINTS[w]||GENH)}
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)};
+/* 힌트가 어떤 낱말에 어울리는지 점수 (낱말 힌트 목록·낱말 글자와 겹치는 정도) — 숨은 정보는 안 봐요 */
+const toks=t=>String(t).replace(/[^가-힣a-zA-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>=2);
+function fit(h,w){if(!h)return 0;let v=0;if(h.includes(w))v+=5;if((HINTS[w]||[]).includes(h))v+=6;const T=toks(h);for(const x of (HINTS[w]||[]).flatMap(toks))if(T.some(y=>y===x||(y.length>=2&&x.length>=2&&(y.startsWith(x.slice(0,2))))))v+=1;return v}
+function botSus(G,i){const hs=G.hints||{},sc={};for(const j of G.pl.keys()){if(j===i)continue;const h=hs[j];let v=Math.random()*1.5;
+  if(h==null){sc[j]=v;continue}
+  if(GENH.includes(h))v+=4;
+  const mine=fit(h,G.word);v-=Math.min(mine,6);
+  if(G.cfg.mode==='diff'){for(const w of (TOPICS[G.topic]||[]))if(w!==G.word&&fit(h,w)>=6)v+=3}
+  if(mine===0)v+=1.5;sc[j]=v}
+  return sc}
+function botGuess(G){const hs=Object.values(G.hints||{});let best=null,bv=-1;for(const o of G.opts){let v=Math.random()*.8;for(const h of hs)v+=fit(h,o);if(v>bv){bv=v;best=o}}return best}
 
 /* net: the first one in the room is the host and keeps the state */
 const S={on:false,net:null,mine:{},G:null,rm:1,cfg:{t:'섞어서',mode:'blind',bots:-1},show:false,pick:null};
@@ -1418,7 +1451,8 @@ const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||
 function bestG(){let b=null;for(const p of list()){const g=p.pr.L;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
 function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({L:S.G})}
 const amHost=()=>{const m=members();return m.length&&m[0].me};
-function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({L:G});narrate(G);draw()}
+function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({L:G});narrate(G);draw();if(G.step==='guess')setTimeout(host,60)}
+setInterval(()=>{if(S.on&&S.G&&S.G.ph==='play')host()},2500);
 function narr(...ks){const ms=members();const n=ms.find(m=>m.sp)||ms[0];if(n&&n.me&&window.NARR)NARR(ks)}
 function narrate(G){if(!G||G.ph!=='play'){S.ns='';return}const sig=G.round+':'+G.step+':'+(G.step==='talk'?G.turn:'');if(sig===S.ns)return;const first=!S.ns;S.ns=sig;if(first&&!(G.step==='talk'&&G.turn===0))return;
   if(G.step==='talk')G.turn===0?narr('l_start','l_talk'):narr('l_next');else if(G.step==='vote')narr('l_vote');else if(G.step==='guess')narr('l_guess');else if(G.step==='result')narr(G.res.caught?(G.res.guessOk?'l_lwin':'l_caught'):'l_escape')}
@@ -1449,8 +1483,8 @@ function host(){
   // computer players
   const g1=G||G0;
   if(g1.step==='talk'){const ci=g1.order[g1.turn],cp=g1.pl[ci];if(cp&&isBot(cp)&&!botT){const v=g1.v,r=g1.round,t=g1.turn;botT=setTimeout(()=>{botT=0;const c=S.G;if(!c||c.round!==r||c.turn!==t||c.step!=='talk')return;const g=clone(c);g.hints=g.hints||{};g.hints[ci]=botHint(g,ci);g.turn++;if(g.turn>=g.order.length)g.step='vote';publish(g);onState()},2600)}}
-  if(g1.step==='vote'){g1.pl.forEach((p,i)=>{if(isBot(p)&&g1.votes[i]==null){const others=g1.pl.map((q,j)=>j).filter(j=>j!==i);let t;if(i===g1.liar)t=pickR(others);else t=Math.random()<.45&&g1.liar!==i?g1.liar:pickR(others);W().votes[i]=t}})}
-  if(g1.step==='guess'&&isBot(g1.pl[g1.liar])&&!botT){const r=g1.round;botT=setTimeout(()=>{botT=0;const c=S.G;if(!c||c.round!==r||c.step!=='guess')return;const g=clone(c);g.guess=Math.random()<.4?g.word:pickR(g.opts.filter(w=>w!==g.word));finish(g);publish(g)},2200)}
+  if(g1.step==='vote'){g1.pl.forEach((p,i)=>{if(isBot(p)&&g1.votes[i]==null){const others=g1.pl.map((q,j)=>j).filter(j=>j!==i);let t;if(i===g1.liar){const sc=botSus(g1,i);delete sc[i];t=+Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[Math.random()<.5?0:1]||pickR(others)}else{const sc=botSus(g1,i);t=+Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0]}W().votes[i]=t}})}
+  if(g1.step==='guess'&&isBot(g1.pl[g1.liar])&&!botT){const r=g1.round;botT=setTimeout(()=>{botT=0;const c=S.G;if(!c||c.round!==r||c.step!=='guess')return;const g=clone(c);g.guess=botGuess(g);finish(g);publish(g)},2200)}
   // absent players: their turn is skipped, their vote is not awaited
   const here=new Set(ms.map(m=>m.pid));
   G0.pl.forEach(p=>{if(isBot(p))here.add(p.id)});
@@ -2049,25 +2083,39 @@ function newGame(ms,cfg){
 const key=G=>G.round+':'+G.step;
 const aliveIdx=G=>G.pl.map((p,i)=>p.alive?i:-1).filter(i=>i>=0);
 const pickR=a=>a.length?a[rnd(a.length)]:-1;
+/* 공개된 정보(투표 기록·공개된 역할·로봇의 말)만으로 의심 점수 */
+function pubSus(G,i){const sc={};for(const j of aliveIdx(G))if(j!==i)sc[j]=Math.random()*.6;
+  for(const h of G.vh||[]){if(!h.role)continue;for(const v in h.v){const t=h.v[v];if(t!==h.x||sc[v]==null)continue;sc[v]+=h.role==='mafia'?-2.5:2}}
+  const pc=(G.say||[]).filter(x=>/경찰이에요/.test(x.t)&&G.pl[x.i].alive);if(pc.length>=2)for(const x of pc)if(sc[x.i]!=null)sc[x.i]+=1.5;
+  for(const x of G.say||[])if(x.tg>=0&&sc[x.tg]!=null&&x.i!==i)sc[x.tg]+=/마피아예요!/.test(x.t)?(pc.length>=2?1.5:3):.5;
+  if(G.pl[i].role==='police')for(const j of (G.checked&&G.checked[i])||[])if(sc[j]!=null)sc[j]=G.pl[j].role==='mafia'?99:-99;
+  return sc}
+const topOf=sc=>{const k=Object.keys(sc).map(Number);return k.length?k.sort((a,b)=>sc[b]-sc[a])[0]:-1};
 function botNight(G,i){const me=G.pl[i],al=aliveIdx(G),oth=al.filter(j=>j!==i);
-  if(me.role==='mafia'){const mates=al.filter(j=>G.pl[j].role==='mafia'&&j!==i&&G.acts[j]!=null&&G.acts[j]>=0);if(mates.length)return G.acts[mates[0]];return pickR(oth.filter(j=>G.pl[j].role!=='mafia'))}
-  if(me.role==='doctor')return Math.random()<.35?i:pickR(oth);
-  if(me.role==='police'){G.checked=G.checked||{};const done=G.checked[i]||[];const c=oth.filter(j=>!done.includes(j));const t=pickR(c.length?c:oth);G.checked[i]=[...done,t];return t}
+  const claimP=(G.say||[]).filter(x=>/경찰이에요/.test(x.t)&&G.pl[x.i].alive&&x.i!==i).map(x=>x.i);
+  if(me.role==='mafia'){const mates=al.filter(j=>G.pl[j].role==='mafia'&&j!==i&&G.acts[j]!=null&&G.acts[j]>=0);if(mates.length)return G.acts[mates[0]];
+    const tg=claimP.filter(j=>G.pl[j].role!=='mafia');if(tg.length)return tg[0];
+    /* 나를 의심한 사람을 먼저 데려가요 */
+    const acc=(G.say||[]).filter(x=>x.tg>=0&&G.pl[x.tg].role==='mafia'&&G.pl[x.i].alive&&G.pl[x.i].role!=='mafia').map(x=>x.i);if(acc.length)return acc[0];
+    return pickR(oth.filter(j=>G.pl[j].role!=='mafia'))}
+  if(me.role==='doctor'){if(claimP.length&&Math.random()<.75)return claimP[0];return Math.random()<.35?i:pickR(oth)}
+  if(me.role==='police'){G.checked=G.checked||{};const done=G.checked[i]||[];const c=oth.filter(j=>!done.includes(j));const sc=pubSus(G,i);const cc=c.sort((a,b)=>sc[b]-sc[a]);const t=cc.length?(Math.random()<.7?cc[0]:pickR(cc)):pickR(oth);G.checked[i]=[...done,t];return t}
   return pickR(oth)}
 function botTalk(G){const al=aliveIdx(G),says=[],acc={};
   for(const i of al){const p=G.pl[i];if(!isBot(p))continue;const oth=al.filter(j=>j!==i);let t='',tg=-1;
     if(p.role==='police'){const found=(G.checked&&G.checked[i]||[]).filter(j=>G.pl[j].alive&&G.pl[j].role==='mafia');
       if(found.length){tg=found[0];t=`제가 경찰이에요! 밤에 조사해 보니 ${G.pl[tg].nm}는 마피아예요!`}else{const ok=(G.checked&&G.checked[i]||[]).filter(j=>G.pl[j].alive);t=ok.length&&Math.random()<.6?`제가 조사해 봤는데 ${G.pl[ok[ok.length-1]].nm}는 마피아가 아니에요.`:'아직 잘 모르겠어요. 다들 어떻게 생각해요?'}}
-    else if(p.role==='mafia'){const c=oth.filter(j=>G.pl[j].role!=='mafia');tg=pickR(c);t=Math.random()<.25&&tg>=0?`사실 제가 경찰이에요. ${G.pl[tg].nm}가 마피아예요!`:tg>=0?['음… ','저는 ',''][rnd(3)]+`${G.pl[tg].nm}가 좀 수상해요.`:'저는 시민이에요!'}
-    else{tg=pickR(oth);t=Math.random()<.3?'저는 시민이에요. 마피아를 꼭 찾고 싶어요!':`${G.pl[tg].nm}가 수상한 것 같아요.`}
+    else if(p.role==='mafia'){const c=oth.filter(j=>G.pl[j].role!=='mafia');const sc=pubSus(G,i);const cc=c.sort((a,b)=>sc[b]-sc[a]);tg=cc.length?(Math.random()<.6?cc[0]:pickR(cc)):-1;t=Math.random()<.25&&tg>=0?`사실 제가 경찰이에요. ${G.pl[tg].nm}가 마피아예요!`:tg>=0?['음… ','저는 ',''][rnd(3)]+`${G.pl[tg].nm}가 좀 수상해요.`:'저는 시민이에요!'}
+    else{const sc=pubSus(G,i);tg=topOf(sc);if(tg<0||sc[tg]<1.2){tg=-1;t='저는 시민이에요. 아직은 잘 모르겠어요. 투표를 잘 지켜볼게요!'}else t=`${G.pl[tg].nm}가 수상한 것 같아요. 지난번 투표를 보면요.`}
     says.push({i,t,tg});}
   G.say=says}
 function botVote(G,i){const me=G.pl[i],al=aliveIdx(G),oth=al.filter(j=>j!==i);const claims=(G.say||[]).filter(x=>x.tg>=0&&G.pl[x.tg].alive&&/마피아예요!/.test(x.t)&&x.tg!==i);
-  if(me.role==='mafia'){const c=claims.filter(x=>G.pl[x.tg].role!=='mafia');if(c.length)return c[0].tg;return pickR(oth.filter(j=>G.pl[j].role!=='mafia'))}
+  if(me.role==='mafia'){const c=claims.filter(x=>G.pl[x.tg].role!=='mafia');if(c.length)return c[0].tg;
+    /* 사람들이 이미 의심하는 시민 쪽으로 표를 모아요 */
+    const sc=pubSus(G,i);const nm=oth.filter(j=>G.pl[j].role!=='mafia').sort((a,b)=>sc[b]-sc[a]);const mv=Object.entries(G.votes||{}).map(([v,t])=>t).filter(t=>t>=0&&G.pl[t].role!=='mafia');return mv.length?mv[0]:nm[0]}
   if(me.role==='police'){const f=(G.checked&&G.checked[i]||[]).filter(j=>G.pl[j].alive&&G.pl[j].role==='mafia');if(f.length)return f[0]}
-  const sus=(G.say||[]).filter(x=>x.tg>=0&&x.tg!==i&&G.pl[x.tg].alive).map(x=>x.tg);
-  if(claims.length&&Math.random()<.75)return claims[rnd(claims.length)].tg;
-  if(sus.length&&Math.random()<.6)return pickR(sus);return pickR(oth)}
+  const sc=pubSus(G,i);const t=topOf(sc);
+  if(t>=0&&sc[t]>=1)return t;return Math.random()<.5?-1:pickR(oth)}
 function winCheck(G){const al=aliveIdx(G),m=al.filter(i=>G.pl[i].role==='mafia').length;if(!m){G.win='citizen'}else if(m>=al.length-m){G.win='mafia'}if(G.win){G.step='end'}return !!G.win}
 function resolveNight(G){
   const al=aliveIdx(G),cnt={};
@@ -2083,7 +2131,7 @@ function resolveNight(G){
 function tally(G){
   const c={};for(const k in G.votes){const t=G.votes[k];if(t>=0)c[t]=(c[t]||0)+1}
   const ks=Object.keys(c).map(Number);let ex=-1;if(ks.length){const mx=Math.max(...ks.map(k=>c[k]));const top=ks.filter(k=>c[k]===mx);if(top.length===1)ex=top[0]}
-  G.count=c;G.exec={i:ex,role:ex>=0?G.pl[ex].role:null};if(ex>=0){G.pl[ex].alive=0;G.log.push(`${G.round}번째 낮: ${G.pl[ex].nm} 투표로 나감`)}else G.log.push(`${G.round}번째 낮: 표가 같아 아무도 안 나감`);
+  G.count=c;G.exec={i:ex,role:ex>=0?G.pl[ex].role:null};G.vh=(G.vh||[]).concat([{v:clone(G.votes),x:ex,role:ex>=0&&G.cfg.reveal?G.pl[ex].role:null}]);if(ex>=0){G.pl[ex].alive=0;G.log.push(`${G.round}번째 낮: ${G.pl[ex].nm} 투표로 나감`)}else G.log.push(`${G.round}번째 낮: 표가 같아 아무도 안 나감`);
   G.votes={};G.step='result';winCheck(G);
 }
 function host(){
@@ -2225,29 +2273,43 @@ const botsN=n=>S.cfg.bots<0?Math.max(0,5-n):S.cfg.bots;
 const pickR=a=>a.length?a[Math.floor(Math.random()*a.length)]:-1;
 function botAct(G,i){const r=G.start[i],n=G.pl.length,ot=[...Array(n).keys()].filter(j=>j!==i);
   if(r==='wolf')return G.start.some((x,j)=>x==='wolf'&&j!==i)?{}:{c:pickR([0,1,2])};
-  if(r==='seer')return Math.random()<.6?{p:pickR(ot)}:{c:[0,1,2].sort(()=>Math.random()-.5).slice(0,2)};
+  if(r==='seer')return Math.random()<.75?{p:pickR(ot)}:{c:[0,1,2].sort(()=>Math.random()-.5).slice(0,2)};
   if(r==='robber')return Math.random()<.8?{p:pickR(ot)}:{p:-1};
   if(r==='trouble'){const a=ot.sort(()=>Math.random()-.5);return{p:[a[0],a[1]]}}
   if(r==='drunk')return{c:pickR([0,1,2])};
   return{}}
 function botTalk(G){const say=[],N=i=>G.pl[i].nm;
-  G.pl.forEach((p,i)=>{if(!isBot(p))return;const r=G.start[i],a=G.acts[i]||{},inf=(G.info[i]||[]).join(' ');let t='',acc=-1;
-    if(r==='wolf'){const hum=G.pl.map((q,j)=>j).filter(j=>j!==i&&G.start[j]!=='wolf');const x=pickR(hum);
-      if(Math.random()<.35&&x>=0){acc=x;t=`저는 예언자예요. 밤에 ${N(x)}의 카드를 봤는데 늑대인간이었어요!`}else{const fake=pickR(['villager','villager','owl','drunk']);t=fake==='villager'?'저는 마을 사람이에요. 밤에 그냥 잤어요.':fake==='owl'?`저는 올빼미예요. 아침에 봐도 그대로 올빼미였어요.`:'저는 잠결이예요. 가운데 카드랑 바꿨는데 뭔지는 몰라요.'}}
+  /* 늑대 로봇은 다른 로봇이 먼저 말한 역할과 겹치지 않게 거짓말해요 */
+  const ord=G.pl.map((p,i)=>i).filter(i=>isBot(G.pl[i])).sort((a,b)=>(G.start[a]==='wolf')-(G.start[b]==='wolf'));
+  ord.forEach(i=>{const p=G.pl[i];const r=G.start[i],a=G.acts[i]||{},inf=(G.info[i]||[]).join(' ');let t='',acc=-1;
+    if(r==='wolf'){const said=say.map(x=>x.r);const hum=G.pl.map((q,j)=>j).filter(j=>j!==i&&G.start[j]!=='wolf'&&!say.some(x=>x.i===j&&x.acc<0&&x.r==='seer'));const x=pickR(hum);
+      if(!said.includes('seer')&&Math.random()<.45&&x>=0){acc=x;t=`저는 예언자예요. 밤에 ${N(x)}의 카드를 봤는데 늑대인간이었어요!`}else{const fake=pickR(['villager','villager','owl','drunk'].filter(f=>f==='villager'||!said.includes(f)));t=fake==='villager'?'저는 마을 사람이에요. 밤에 그냥 잤어요.':fake==='owl'?`저는 올빼미예요. 아침에 봐도 그대로 올빼미였어요.`:'저는 잠결이예요. 가운데 카드랑 바꿨는데 뭔지는 몰라요.'}}
     else if(r==='seer'){if(a.p!=null&&a.p>=0){const cr=G.start[a.p];t=`저는 예언자예요. ${N(a.p)}의 카드는 ${jo(RN[cr],'이었어요','였어요')}.`;if(cr==='wolf')acc=a.p}else if(a.c)t=`저는 예언자예요. 가운데 카드 두 장은 ${RN[G.center0[a.c[0]]]}, ${jo(RN[G.center0[a.c[1]]],'이었어요','였어요')}.`}
     else if(r==='robber'){if(a.p>=0){const nw=G.start[a.p];t=`저는 도둑이었어요. ${jo(N(a.p),'과','와')} 바꿔서 지금 제 카드는 ${jo(RN[nw],'이에요','예요')}.`}else t='저는 도둑인데 아무와도 안 바꿨어요.'}
     else if(r==='trouble'){if(a.p)t=`저는 말썽쟁이예요. ${jo(N(a.p[0]),'과','와')} ${N(a.p[1])}의 카드를 바꿨어요!`}
     else if(r==='drunk')t=`저는 잠결이예요. 가운데 ${a.c+1}번 카드와 바꿨어요. 지금 제가 뭔지는 몰라요.`;
     else if(r==='owl')t=`저는 올빼미예요. 아침에 보니 제 카드는 ${jo(RN[G.fin[i]],'이었어요','였어요')}.`;
     else t='저는 마을 사람이에요. 밤에 푹 잤어요.';
-    say.push({i,t,acc})});
-  G.say=say}
-function botVote(G,i){const n=G.pl.length,ot=[...Array(n).keys()].filter(j=>j!==i);const r=G.start[i];
-  if(r==='wolf'){const c=ot.filter(j=>G.start[j]!=='wolf');return pickR(c)}
-  const acc=(G.say||[]).filter(x=>x.acc>=0&&x.acc!==i&&x.i!==i).map(x=>x.acc);
-  if(r==='seer'){const a=G.acts[i];if(a&&a.p!=null&&a.p>=0&&G.start[a.p]==='wolf')return a.p}
-  if(acc.length&&Math.random()<.7)return pickR(acc);
-  return pickR(ot)}
+    const rr=/저는 (예언자|도둑|말썽쟁이|잠결이|올빼미|마을 사람)/.exec(t);say.push({i,t,acc,r:rr?Object.keys(RN).find(k=>RN[k]===rr[1]):null})});
+  G.say=say.sort((a,b)=>a.i-b.i)}
+function botVote(G,i){const n=G.pl.length,ot=[...Array(n).keys()].filter(j=>j!==i);const r=G.start[i],a=G.acts[i]||{},say=G.say||[];
+  /* 자기가 아는 것만 써요: 처음 카드, 밤에 본 것, 로봇들의 말 */
+  let mine=r;if(r==='robber'&&a.p>=0)mine=G.start[a.p];
+  const knownWolf=new Set(),safe=new Set();
+  if(r==='wolf')G.start.forEach((x,j)=>{if(x==='wolf'&&j!==i)knownWolf.add(j)});
+  if(r==='seer'&&a.p!=null&&a.p>=0)(G.start[a.p]==='wolf'?knownWolf:safe).add(a.p);
+  if(r==='robber'&&a.p>=0)safe.add(a.p); /* 그 사람은 이제 도둑 */
+  const sc={};for(const j of ot)sc[j]=Math.random()*.8;
+  for(const x of say){if(x.i===i)continue;if(x.acc>=0&&sc[x.acc]!=null)sc[x.acc]+=2.5;
+    /* 나와 같은 역할이라고 우기면 거짓말 → 늑대일 가능성 */
+    if(x.r&&x.r===r&&r!=='villager'&&r!=='wolf'&&sc[x.i]!=null)sc[x.i]+=6;
+    /* 같은 역할(마을 사람 빼고)을 두 명이 말하면 둘 다 조금 의심 */
+    if(x.r&&x.r!=='villager'&&say.filter(y=>y.r===x.r).length>=2&&sc[x.i]!=null)sc[x.i]+=1.5;
+    if(x.acc===i&&sc[x.i]!=null&&mine!=='wolf')sc[x.i]+=4;}
+  for(const j of safe)if(sc[j]!=null)sc[j]-=8;
+  if(mine==='wolf'){const c=ot.filter(j=>!knownWolf.has(j));return c.sort((p,q)=>(sc[q]-(say.some(x=>x.i===q&&x.r==='seer')?-3:0))-(sc[p]-(say.some(x=>x.i===p&&x.r==='seer')?-3:0)))[0]}
+  for(const j of knownWolf)if(sc[j]!=null)sc[j]+=20;
+  return ot.sort((p,q)=>sc[q]-sc[p])[0]}
 function setMine(p){Object.assign(S.mine,p);if(S.net)S.net.presence(JSON.parse(JSON.stringify(p))).catch(()=>{})}
 function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peers()){if(p.kind==='agent'||p.sameTab)continue;a.push({me:false,pr:p.presence||{}})}return a}
 function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me,pr})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
@@ -2445,17 +2507,43 @@ function place(G,i){if(G.ph!=='play'||G.win||G.b[i]!=='.')return false;G.b=G.b.s
 function undo(G,k){for(let n=0;n<k&&G.hist.length;n++){const i=G.hist.pop();G.b=G.b.slice(0,i)+'.'+G.b.slice(i+1);G.turn=G.turn==='B'?'W':'B';if(G.win){G.win=null;G.turn=G.b[i]==='.'?G.turn:G.turn}}
   // recompute turn from count
   const nb=[...G.b].filter(c=>c==='B').length,nw=[...G.b].filter(c=>c==='W').length;G.turn=nb>nw?'W':'B';G.win=null;G.last=G.hist.length?G.hist[G.hist.length-1]:-1}
-/* computer player */
-function lineScore(b,i,c){let tot=0;const x=i%N,y=(i/N)|0;
-  for(const [dx,dy] of DIRS){let n=1,open=0;
-    let k=1;while(at(b,x+dx*k,y+dy*k)===c){n++;k++}if(at(b,x+dx*k,y+dy*k)==='.')open++;
-    k=1;while(at(b,x-dx*k,y-dy*k)===c){n++;k++}if(at(b,x-dx*k,y-dy*k)==='.')open++;
-    if(n>=5)tot+=1e6;else if(n===4)tot+=open===2?5e4:open?6e3:0;else if(n===3)tot+=open===2?4e3:open?400:0;else if(n===2)tot+=open===2?300:open?40:0;else tot+=open*4}
-  return tot}
-function aiMove(G,lv){const b=G.b,me=G.turn,op=me==='B'?'W':'B';if(!b.includes('B')&&!b.includes('W'))return 7*N+7;
-  let best=-1,bs=-1;for(let i=0;i<NN;i++){if(b[i]!=='.')continue;const x=i%N,y=(i/N)|0;let near=false;for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++){const c=at(b,x+dx,y+dy);if(c==='B'||c==='W'){near=true;break}}if(!near)continue;
-    const a=lineScore(b,i,me),d=lineScore(b,i,op);let s=lv===1?a*.6+d*.5+Math.random()*900:lv===2?a*1.05+d+Math.random()*60:a*1.1+d*1.02+Math.random()*5;if(s>bs){bs=s;best=i}}
+/* computer player: 모양 점수 + 연속 4 수읽기(VCF) + 상대 위협 막기 */
+const put=(b,i,c)=>b.slice(0,i)+c+b.slice(i+1);
+function near(b,i,r=2){const x=i%N,y=(i/N)|0;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const c=at(b,x+dx,y+dy);if(c==='B'||c==='W')return true}return false}
+const RX={five:/XXXXX/,open4:/\.XXXX\./,four:/XXXX\.|\.XXXX|XXX\.X|X\.XXX|XX\.XX/,open3:/\.XXX\.\.|\.\.XXX\.|\.XX\.X\.|\.X\.XX\./,
+ three:/XXX\.\.|\.\.XXX|XX\.X\.|\.X\.XX|X\.XX\.|\.XX\.X|X\.X\.X|XX\.\.X|X\.\.XX|\.XXX\./,open2:/\.\.XX\.\.|\.XX\.\.|\.\.XX\.|\.X\.X\.|\.X\.\.X\./};
+function feat(b,i,c){const f={five:0,o4:0,f4:0,o3:0,t3:0,o2:0};const x=i%N,y=(i/N)|0;
+  for(const [dx,dy] of DIRS){let s='';for(let k=-5;k<=5;k++){const v=k===0?c:at(b,x+dx*k,y+dy*k);s+=v===c?'X':v==='.'?'.':'O'}
+    if(RX.five.test(s))f.five++;else if(RX.open4.test(s))f.o4++;else if(RX.four.test(s))f.f4++;else if(RX.open3.test(s))f.o3++;else if(RX.three.test(s))f.t3++;else if(RX.open2.test(s))f.o2++}
+  return f}
+function val(f){if(f.five)return 1e8;if(f.o4||f.f4>=2)return 1e6;if(f.f4&&f.o3)return 5e5;if(f.o3>=2)return 1e5;return f.f4*9e3+f.o3*6e3+f.t3*600+f.o2*150+1}
+const cands=b=>{const a=[];for(let i=0;i<NN;i++)if(b[i]==='.'&&near(b,i))a.push(i);return a};
+function fiveSpots(b,c){const a=[];for(let i=0;i<NN;i++)if(b[i]==='.'&&near(b,i,1)&&feat(b,i,c).five)a.push(i);return a}
+// victory by continuous fours
+function vcf(b,me,d,t0){if(d<=0||Date.now()-t0>250)return -1;const op=me==='B'?'W':'B';
+  for(const i of cands(b)){const f=feat(b,i,me);if(f.five)return i}
+  if(fiveSpots(b,op).length)return -1;
+  for(const i of cands(b)){const f=feat(b,i,me);if(!(f.o4||f.f4))continue;const b2=put(b,i,me);const fs=fiveSpots(b2,me);if(fs.length>=2)return i;if(fs.length!==1)continue;
+    const j=fs[0];if(feat(b2,j,op).five)continue;const b3=put(b2,j,op);if(vcf(b3,me,d-1,t0)>=0)return i}
+  return -1}
+function ai(b,me,lv=3){const op=me==='B'?'W':'B';if(!b.includes('B')&&!b.includes('W'))return 7*N+7;
+  const cs=cands(b);const jit=lv===1?3000:lv===2?60:2;
+  const sc=cs.map(i=>{const a=feat(b,i,me),d=feat(b,i,op);return[i,val(a)+val(d)*.92+Math.random()*jit,a,d]}).sort((p,q)=>q[1]-p[1]);
+  if(lv===1)return sc[0][0];
+  // win / block five / win via open four
+  if(sc[0][1]>=9e5)return sc[0][0];
+  const t0=Date.now();
+  const w=vcf(b,me,lv===3?10:4,t0);if(w>=0)return w;
+  if(lv===2)return sc[0][0];
+  // opponent forcing threats: if opp has VCF, block cells near
+  const ov=Date.now()-t0<300?vcf(b,op,8,Date.now()):-1;
+  let pool=sc.slice(0,12);
+  if(ov>=0){const blk=pool.filter(([i])=>{if(Date.now()-t0>900)return false;const b2=put(b,i,me);return vcf(b2,op,8,Date.now())<0});if(blk.length)pool=blk;else{const b2=put(b,ov,me);pool=[[ov,1]]}}
+  let best=pool[0][0],bv=-1e18;
+  for(const [i,s] of pool){const b2=put(b,i,me);
+    const rs=cands(b2).map(j=>val(feat(b2,j,op))+val(feat(b2,j,me))*.92).sort((p,q)=>q-p);const v=s-(rs[0]||0)*.75;if(v>bv){bv=v;best=i}}
   return best}
+function aiMove(G,lv){return ai(G.b,G.turn,lv)}
 let aiT=0;
 function maybeAI(){const G=S.G;if(!G||G.mode!=='ai'||G.ph!=='play'||G.win||G.turn!==G.ai)return;clearTimeout(aiT);aiT=setTimeout(()=>{const g=clone(S.G);if(g.turn!==g.ai||g.win)return;const i=aiMove(g,g.lv||2);if(i>=0&&place(g,i)){if(window.SFX)SFX('place');publish(g);maybeAI()}},450)}
 const present=id=>members().some(m=>m.pid===id);
