@@ -3171,5 +3171,89 @@ window.INFO=(title,html)=>{let b=$('infoBox');if(!b){b=document.createElement('d
   $('infoT').textContent=title;$('infoB').innerHTML=html;b.hidden=false};
 }
 </script>
+<style>
+/* ===== design pass 2026-12-25: own font, game cards with pictures, tidy header ===== */
+@font-face{font-family:JuaL;src:url(fonts/jua.woff2) format('woff2');font-display:swap}
+body,button,input,select,textarea{font-family:JuaL,Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root{--acc:#2f8be6}
+/* header */
+header{padding:10px 14px 4px}
+header h1{display:flex;align-items:center;gap:10px;font-size:clamp(26px,3.6vw,38px);margin:0}
+header h1 .gico{width:48px;height:48px;flex:none;border-radius:14px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+header .tags{background:rgba(40,22,10,.35);padding:6px;border-radius:18px;backdrop-filter:blur(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+header .tags button{min-height:38px;padding:3px 12px;font-size:15px;border-width:2px;box-shadow:0 3px 0 var(--line),0 5px 8px rgba(0,0,0,.18)}
+header .tags .tag{border-width:2px;min-height:34px;display:inline-flex;align-items:center}
+#netTag{font-weight:400}
+/* home: wide two-column join form */
+#join{width:min(1120px,100%);gap:12px}
+#join>h2{font-size:28px;margin:0}
+.jside{display:grid;gap:14px;align-content:start}
+@media (min-width:900px){
+  #join{grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);column-gap:24px;align-items:start}
+  #join>h2,#join>#rejoinBtn{grid-column:1/-1}
+  .jside{position:sticky;top:10px;background:rgba(58,37,20,.05);border-radius:18px;padding:14px}
+}
+.gamepick{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gamepick button.gcard{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto 1fr;column-gap:10px;row-gap:4px;align-items:center;text-align:left;padding:10px 12px;min-height:96px;border-radius:18px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#fffdf7,#f3ead8);border:3px solid var(--line);color:#2b1d12;transition:transform .12s,box-shadow .12s}
+.gamepick button.gcard::before{content:'';position:absolute;inset:0 auto 0 0;width:6px;background:var(--a)}
+.gcard .gi{grid-row:1/span 2;width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--a) 22%,#fff);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.gcard .gi svg{width:48px;height:48px}
+.gcard .gt{font-size:19px;line-height:1.2;word-break:keep-all}
+body{word-break:keep-all;overflow-wrap:anywhere}
+.gcard .gc{display:flex;flex-wrap:wrap;gap:4px;align-self:start}
+.gcard .gc span{font-size:13px;line-height:1;padding:4px 7px;border-radius:999px;background:rgba(58,37,20,.08);color:#5a4632}
+.gcard .gc span.bot{background:color-mix(in srgb,var(--a) 18%,#fff);color:#2b1d12}
+.gamepick button.gcard:hover{transform:translateY(-2px)}
+.gamepick button.gcard.sel{background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--a) 20%,#fff));color:#2b1d12;outline:4px solid var(--a);outline-offset:2px;transform:translateY(-3px);box-shadow:0 6px 0 var(--line),0 14px 22px rgba(0,0,0,.28)}
+.gamepick button.gcard.sel .gt::after{content:' ✔';color:var(--a)}
+/* game screens: accent colour line under header */
+body[data-g] header{border-bottom:5px solid var(--acc);border-radius:0 0 14px 14px;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0))}
+body[data-g] .go:not(:disabled){filter:saturate(1.05)}
+/* nicer rounded scrollbars for long lists */
+*{scrollbar-width:thin;scrollbar-color:rgba(58,37,20,.45) transparent}
+/* dialogs */
+.rulesbox .panel{border-radius:24px}
+.rulesbox .panel h2{display:flex;align-items:center;gap:8px}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const O='stroke="#3a2514" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+const ICON={
+travel:`<svg viewBox="0 0 64 64"><circle cx="30" cy="34" r="22" fill="#5fb4ff" ${O}/><path d="M16 26c5-4 9 0 12-3s7-4 9 0-3 7 1 10 2 8-3 9-6-4-9-1-8 1-9-4 5-6 1-8-5-1-2-3z" fill="#6bd36b" ${O}/><path d="M38 14l18-6-6 18-4-6-8-2z" fill="#fff" ${O}/></svg>`,
+snow:`<svg viewBox="0 0 64 64"><circle cx="32" cy="40" r="17" fill="#fff" ${O}/><circle cx="32" cy="20" r="11" fill="#fff" ${O}/><circle cx="28" cy="19" r="1.8" fill="#3a2514"/><circle cx="36" cy="19" r="1.8" fill="#3a2514"/><path d="M32 22l6 2-6 1z" fill="#ff8a3d" ${O}/><path d="M21 29c6 3 16 3 22 0" fill="none" stroke="#e8463c" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="38" r="1.8" fill="#3a2514"/><circle cx="32" cy="45" r="1.8" fill="#3a2514"/><path d="M8 12l4 4M12 12l-4 4M52 8l4 4M56 8l-4 4" stroke="#7cc7f0" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+fruit:`<svg viewBox="0 0 64 64"><path d="M14 44c0-16 6-28 18-28s18 12 18 28z" fill="#ffd23f" ${O}/><rect x="10" y="44" width="44" height="7" rx="3.5" fill="#f2a516" ${O}/><circle cx="32" cy="12" r="4" fill="#f2a516" ${O}/><circle cx="32" cy="55" r="4" fill="#f2a516" ${O}/><path d="M22 30c2-5 5-8 9-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M6 20l5 3M58 20l-5 3M8 32h5M56 32h-5" stroke="#3a2514" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+sleep:`<svg viewBox="0 0 64 64"><path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="#ffe680" ${O}/><path d="M24 34q3 3 6 0M34 30q3 3 6 0" fill="none" ${O}/><text x="42" y="22" font-size="13" font-family="sans-serif" font-weight="700" fill="#7a6ee6">z</text><text x="50" y="13" font-size="10" font-family="sans-serif" font-weight="700" fill="#7a6ee6">z</text></svg>`,
+king:`<svg viewBox="0 0 64 64"><path d="M8 22l12 10 12-18 12 18 12-10-5 26H13z" fill="#ffcf33" ${O}/><rect x="12" y="46" width="40" height="8" rx="3" fill="#f2a516" ${O}/><circle cx="32" cy="36" r="4" fill="#e8463c" ${O}/><circle cx="20" cy="40" r="3" fill="#4aa3ff" ${O}/><circle cx="44" cy="40" r="3" fill="#4aa3ff" ${O}/><circle cx="8" cy="20" r="3" fill="#ffcf33" ${O}/><circle cx="32" cy="12" r="3" fill="#ffcf33" ${O}/><circle cx="56" cy="20" r="3" fill="#ffcf33" ${O}/></svg>`,
+liar:`<svg viewBox="0 0 64 64"><path d="M8 12h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H26l-10 9v-9H8a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#fff" ${O}/><path d="M22 24a6 6 0 1 1 9 5c-2 1-3 2-3 5" fill="none" stroke="#e85d75" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="39" r="2.4" fill="#e85d75"/><path d="M44 30c3-3 9-3 12 0-3 3-9 3-12 0z" fill="#3a2514"/><path d="M46 52c4-5 8-5 12 0" fill="none" ${O}/></svg>`,
+code:`<svg viewBox="0 0 64 64"><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#3a2514" stroke-width="5"/><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#9aa6b2" stroke-width="2.4"/><rect x="12" y="28" width="40" height="28" rx="6" fill="#3aa17e" ${O}/><rect x="18" y="35" width="10" height="14" rx="2" fill="#fff" ${O}/><rect x="36" y="35" width="10" height="14" rx="2" fill="#22201c" ${O}/><text x="23" y="46.5" font-size="11" text-anchor="middle" font-family="sans-serif" font-weight="700" fill="#22201c">7</text><text x="41" y="46.5" font-size="11" text-anchor="middle" font-family="sans-serif" font-weight="700" fill="#fff">3</text></svg>`,
+tile:`<svg viewBox="0 0 64 64"><g transform="rotate(-8 20 34)"><rect x="6" y="18" width="18" height="26" rx="4" fill="#fffdf6" ${O}/><text x="15" y="37" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="800" fill="#e8463c">1</text></g><rect x="23" y="16" width="18" height="26" rx="4" fill="#fffdf6" ${O}/><text x="32" y="35" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="800" fill="#2f8be6">2</text><g transform="rotate(8 46 34)"><rect x="40" y="18" width="18" height="26" rx="4" fill="#fffdf6" ${O}/><text x="49" y="37" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="800" fill="#ef7d32">3</text></g><rect x="8" y="50" width="48" height="6" rx="3" fill="#c98b4f" ${O}/></svg>`,
+mafia:`<svg viewBox="0 0 64 64"><path d="M10 30c4-1 8-1 10-2l3-14c6-3 12-3 18 0l3 14c2 1 6 1 10 2-6 4-38 4-44 0z" fill="#3b3f58" ${O}/><path d="M21 25c7 2 15 2 22 0" stroke="#e8463c" stroke-width="4"/><circle cx="32" cy="42" r="14" fill="#ffd9b3" ${O}/><path d="M20 40h24l-2 5h-7l-3-3-3 3h-7z" fill="#22201c" ${O}/><path d="M27 51q5 3 10 0" fill="none" ${O}/></svg>`,
+wolf:`<svg viewBox="0 0 64 64"><circle cx="32" cy="12" r="9" fill="#fff3b0" ${O}/><path d="M12 10l10 12h20l10-12 2 22-8 14-12 8-12-8-8-14z" fill="#8a93a8" ${O}/><path d="M24 34l4 2-4 2zM40 34l-4 2 4 2z" fill="#ffcf33" ${O}/><path d="M28 44l4 4 4-4z" fill="#22201c" ${O}/><path d="M22 46l10 8 10-8" fill="#e5e8ef" ${O}/></svg>`,
+omok:`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="6" fill="#e8b96a" ${O}/><path d="M16 6v52M26 6v52M38 6v52M48 6v52M6 16h52M6 26h52M6 38h52M6 48h52" stroke="#8a5a2b" stroke-width="1.4"/><circle cx="26" cy="26" r="6" fill="#22201c" ${O}/><circle cx="38" cy="38" r="6" fill="#22201c" ${O}/><circle cx="38" cy="26" r="6" fill="#fff" ${O}/><circle cx="48" cy="16" r="6" fill="#fff" ${O}/></svg>`,
+yacht:`<svg viewBox="0 0 64 64"><g transform="rotate(-12 22 34)"><rect x="6" y="20" width="28" height="28" rx="7" fill="#fff" ${O}/><circle cx="14" cy="28" r="3" fill="#d94848"/><circle cx="20" cy="34" r="3" fill="#d94848"/><circle cx="26" cy="40" r="3" fill="#d94848"/></g><g transform="rotate(10 44 30)"><rect x="30" y="14" width="28" height="28" rx="7" fill="#fff" ${O}/><circle cx="38" cy="22" r="3" fill="#22201c"/><circle cx="50" cy="22" r="3" fill="#22201c"/><circle cx="38" cy="34" r="3" fill="#22201c"/><circle cx="50" cy="34" r="3" fill="#22201c"/></g></svg>`};
+const ACC={travel:'#2f8be6',snow:'#4fb0e0',fruit:'#f2a516',sleep:'#7a6ee6',king:'#e0a100',liar:'#e85d75',code:'#3aa17e',tile:'#ef7d32',mafia:'#4b5078',wolf:'#5a68b8',omok:'#8a6a2b',yacht:'#d94848'};
+window.GICON=ICON;
+/* home: right column with name, room and buttons */
+{const j=$('join'),side=document.createElement('div');side.className='jside';const gp=$('gpick');
+ [...j.children].filter(e=>e!==gp&&e.tagName!=='H2'&&e.id!=='rejoinBtn').forEach(e=>side.appendChild(e));j.appendChild(side)}
+/* home cards */
+for(const b of document.querySelectorAll('#gpick button[data-g]')){
+  const g=b.dataset.g,sm=b.querySelector('small'),t=b.childNodes[0].textContent.trim(),parts=(sm?sm.textContent:'').split('·').map(s=>s.trim()).filter(Boolean);
+  b.classList.add('gcard');b.style.setProperty('--a',ACC[g]||'#888');
+  b.innerHTML=`<span class="gi">${ICON[g]||''}</span><span class="gt">${t}</span><span class="gc">${parts.map(p=>{const bot=/로봇|컴퓨터/.test(p);const q=p.replace(/\s*\(로봇과 함께\)/,'');return `<span>${q}</span>`+(bot&&/\(로봇과 함께\)/.test(p)?'<span class="bot">🤖 로봇과 함께</span>':'')}).join('')}</span>`;
+}
+/* header icon + accent per game */
+const h1=document.querySelector('header h1');let last='';
+function tick(){const g=window.CURGAME?CURGAME():null;if(g===last)return;last=g;
+  if(g){document.body.dataset.g=g;document.body.style.setProperty('--acc',ACC[g]||'#2f8be6')}else{delete document.body.dataset.g}
+  let ic=h1.querySelector('.gico');if(g&&ICON[g]){if(!ic){ic=document.createElement('span');ic.className='gico';h1.prepend(ic)}ic.innerHTML=ICON[g].replace('<svg ','<svg width="48" height="48" ');ic.style.background=`color-mix(in srgb,${ACC[g]} 28%,#fff)`}else if(ic)ic.remove()}
+/* h1 text is rewritten by games: keep the icon in front */
+new MutationObserver(()=>{if(last&&!h1.querySelector('.gico')){const l=last;last='';tick()}}).observe(h1,{childList:true,characterData:true,subtree:true});
+setInterval(tick,400);tick();
+})();
+</script>
+
 </body>
 </html>
