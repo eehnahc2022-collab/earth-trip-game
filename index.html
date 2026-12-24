@@ -109,7 +109,7 @@ header button{min-height:40px;padding:4px 12px;font-size:15px}
   <form class="panel" id="join">
     <button type="button" class="go" id="rejoinBtn" hidden></button>
     <h2>어떤 게임을 할까요?</h2>
-    <div class="gamepick" id="gpick"><button type="button" data-g="travel" class="sel">지구 한 바퀴 여행<br><small>보드게임 · 2~5명</small></button><button type="button" data-g="snow">눈싸움 대작전<br><small>숨은 역할 카드게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="fruit">다섯이면 땡!<br><small>과일 종치기 · 2~6명</small></button><button type="button" data-g="sleep">잠꾸러기 동물 깨우기<br><small>카드게임 · 덧셈식 · 2~5명</small></button><button type="button" data-g="king">꼴찌에서 왕까지<br><small>손패 털기 계급 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="liar">라이어 찾기<br><small>말로 하는 추리 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="code">숫자 암호 풀기<br><small>숨은 숫자 맞히기 · 2~4명</small></button><button type="button" data-g="tile">숫자 타일 맞추기<br><small>타일 묶어 내려놓기 · 2~4명</small></button><button type="button" data-g="mafia">마피아 게임<br><small>밤과 낮 추리 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="omok">오목<br><small>둘이서 · 컴퓨터와도 · 2명</small></button><button type="button" data-g="wolf">하룻밤 늑대 마을<br><small>역할이 바뀌는 추리 · 1명부터 (로봇과 함께)</small></button></div>
+    <div class="gamepick" id="gpick"><button type="button" data-g="travel" class="sel">지구 한 바퀴 여행<br><small>보드게임 · 2~5명</small></button><button type="button" data-g="snow">눈싸움 대작전<br><small>숨은 역할 카드게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="fruit">다섯이면 땡!<br><small>과일 종치기 · 2~6명</small></button><button type="button" data-g="sleep">잠꾸러기 동물 깨우기<br><small>카드게임 · 덧셈식 · 2~5명</small></button><button type="button" data-g="king">꼴찌에서 왕까지<br><small>손패 털기 계급 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="liar">라이어 찾기<br><small>말로 하는 추리 게임 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="code">숫자 암호 풀기<br><small>숨은 숫자 맞히기 · 2~4명</small></button><button type="button" data-g="tile">숫자 타일 맞추기<br><small>타일 묶어 내려놓기 · 2~4명</small></button><button type="button" data-g="mafia">마피아 게임<br><small>밤과 낮 추리 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="omok">오목<br><small>둘이서 · 컴퓨터와도 · 2명</small></button><button type="button" data-g="wolf">하룻밤 늑대 마을<br><small>역할이 바뀌는 추리 · 1명부터 (로봇과 함께)</small></button><button type="button" data-g="yacht">요트 다이스<br><small>주사위 족보 · 1명부터 · 이 기기 하나로도</small></button></div>
     <label>내 이름<input type="text" id="nmIn" maxlength="6" autocomplete="off" placeholder="이름"></label>
     <div><div id="rmLabel">방 번호 (같은 번호끼리 한 판, 2~5명)</div><div class="seg" id="rooms"></div></div>
     <label class="chk"><input type="checkbox" id="spIn"> 구경만 할래요 (선생님 화면)</label>
@@ -229,12 +229,12 @@ const drawRooms=()=>[...$('rooms').children].forEach(b=>b.classList.toggle('sel'
 drawRooms();
 $('rooms').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.rm=+b.dataset.rm;drawRooms()}});
 $('nmIn').value=store.get('wb_nm')||'';
-$('gpick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.game=b.dataset.g;[...$('gpick').children].forEach(x=>x.classList.toggle('sel',x===b));$('localBtn').hidden=!['travel','omok'].includes(S.game);$('rmLabel').textContent='방 번호 (같은 번호끼리 한 판, '+({snow:'사람이 적으면 로봇이 채워요',fruit:'2~6명',sleep:'2~5명',king:'사람이 적으면 로봇이 채워요',liar:'사람이 적으면 로봇이 채워요',code:'2~4명',tile:'2~4명',omok:'2명, 나머지는 구경',mafia:'사람이 적으면 로봇이 채워요',wolf:'사람이 적으면 로봇이 채워요',travel:'2~5명'})[S.game]+')'});
+$('gpick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.game=b.dataset.g;[...$('gpick').children].forEach(x=>x.classList.toggle('sel',x===b));$('localBtn').hidden=!['travel','omok','yacht'].includes(S.game);$('rmLabel').textContent='방 번호 (같은 번호끼리 한 판, '+({snow:'사람이 적으면 로봇이 채워요',fruit:'2~6명',sleep:'2~5명',king:'사람이 적으면 로봇이 채워요',liar:'사람이 적으면 로봇이 채워요',code:'2~4명',tile:'2~4명',omok:'2명, 나머지는 구경',mafia:'사람이 적으면 로봇이 채워요',wolf:'사람이 적으면 로봇이 채워요',yacht:'1~6명, 사람이 적으면 로봇과 함께',travel:'2~5명'})[S.game]+')'});
 $('join').addEventListener('submit',e=>{e.preventDefault();const nm=$('nmIn').value.trim().slice(0,6);S.sp=$('spIn').checked;if(!nm&&!S.sp){$('joinMsg').textContent='이름을 써 주세요.';$('nmIn').focus();return}S.nm=nm||'선생님';store.set('wb_nm',nm);enterRoom()});
 async function enterRoom(){
   S.mode='room';$('joinMsg').textContent='연결하는 중이에요…';
   const room=await Promise.race([getRoom(),wait(15000).then(()=>null)]);
-  let nr=null;if(room){try{nr=await room.join(({snow:'sb-',fruit:'ft-',sleep:'sq-',king:'dm-',liar:'lr-',code:'dc-',tile:'rt-',omok:'om-',mafia:'mf-',wolf:'ww-',travel:'wb-'})[S.game]+S.rm)}catch(e){nr=null}}
+  let nr=null;if(room){try{nr=await room.join(({snow:'sb-',fruit:'ft-',sleep:'sq-',king:'dm-',liar:'lr-',code:'dc-',tile:'rt-',omok:'om-',mafia:'mf-',wolf:'ww-',yacht:'yd-',travel:'wb-'})[S.game]+S.rm)}catch(e){nr=null}}
   if(!nr){S.mode=null;$('joinMsg').textContent=(window.roomErrText?roomErrText():'다른 패드와 연결할 수 없어요. 다시 눌러 보세요.');return}
   S.net=nr;$('joinMsg').textContent='';store.set('wb_last',JSON.stringify({g:S.game,rm:S.rm,sp:S.sp?1:0,t:Date.now()}));$('rejoinBtn').hidden=true;$('rulesBtn').hidden=false;wake(true);
   $('join').hidden=true;$('leaveBtn').hidden=false;$('roomTag').hidden=false;$('roomTag').textContent=S.rm+'번 방';$('netTag').hidden=false;$('netTag').textContent='연결됨';
@@ -244,7 +244,7 @@ async function enterRoom(){
   onState();
 }
 let leaveT=0;
-$('leaveBtn').addEventListener('click',()=>{if(Date.now()-leaveT>4000){leaveT=Date.now();$('leaveBtn').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('leaveBtn').textContent='나가기',4000);return}leaveT=0;$('leaveBtn').textContent='나가기';store.set('wb_last','');$('rulesBtn').hidden=true;$('rulesBox').hidden=true;wake(false);if(['snow','fruit','sleep','king','liar','code','tile','mafia','wolf','omok'].includes(S.mode)){window[S.mode+'Leave']();S.net&&S.net.leave().catch(()=>{});S.net=null}if(S.net){S.net.leave().catch(()=>{});S.net=null}S.mode=null;S.mine={};S.G=null;show('join');['leaveBtn','roomTag','netTag','timeTag','lobbyBtn'].forEach(i=>$(i).hidden=true)});
+$('leaveBtn').addEventListener('click',()=>{if(Date.now()-leaveT>4000){leaveT=Date.now();$('leaveBtn').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('leaveBtn').textContent='나가기',4000);return}leaveT=0;$('leaveBtn').textContent='나가기';store.set('wb_last','');$('rulesBtn').hidden=true;$('rulesBox').hidden=true;wake(false);if(['snow','fruit','sleep','king','liar','code','tile','mafia','wolf','omok','yacht'].includes(S.mode)){window[S.mode+'Leave']();S.net&&S.net.leave().catch(()=>{});S.net=null}if(S.net){S.net.leave().catch(()=>{});S.net=null}S.mode=null;S.mine={};S.G=null;show('join');['leaveBtn','roomTag','netTag','timeTag','lobbyBtn'].forEach(i=>$(i).hidden=true)});
 function show(id){for(const k of['join','local','lobby','game'])$(k).hidden=k!==id}
 
 /* ---------- local mode ---------- */
@@ -256,7 +256,7 @@ function drawLocal(){
   $('locCfg').innerHTML=cfgHTML(S.cfg,true);
 }
 const readLoc=()=>{locN=locN.map((n,i)=>$('ln'+i)?$('ln'+i).value:n)};
-$('localBtn').addEventListener('click',()=>{if(S.game==='omok'){S.mode='omok';S.nm=$('nmIn').value.trim().slice(0,6);$('join').hidden=true;show('none');$('leaveBtn').hidden=false;$('rulesBtn').hidden=false;wake(true);window.omokEnter(null,S.nm,false,0);return}const saved=store.get('wb_local');let g=null;try{g=JSON.parse(saved)}catch(e){}
+$('localBtn').addEventListener('click',()=>{if(S.game==='yacht'){S.mode='yacht';S.nm=$('nmIn').value.trim().slice(0,6);$('join').hidden=true;show('none');$('leaveBtn').hidden=false;$('rulesBtn').hidden=false;$('lobbyBtn').hidden=false;wake(true);window.yachtEnter(null,S.nm,false,0);return}if(S.game==='omok'){S.mode='omok';S.nm=$('nmIn').value.trim().slice(0,6);$('join').hidden=true;show('none');$('leaveBtn').hidden=false;$('rulesBtn').hidden=false;wake(true);window.omokEnter(null,S.nm,false,0);return}const saved=store.get('wb_local');let g=null;try{g=JSON.parse(saved)}catch(e){}
   S.mode='local';if(validG(g)&&g.ph==='play'){S.G=null;S.G=g;$('lobbyBtn').hidden=false;onState();return}show('local');drawLocal()});
 $('locAdd').addEventListener('click',()=>{readLoc();if(locN.length<5)locN.push('친구'+(locN.length));drawLocal()});
 $('locDel').addEventListener('click',()=>{readLoc();if(locN.length>2)locN.pop();drawLocal()});
@@ -264,12 +264,12 @@ $('locBack').addEventListener('click',()=>{S.mode=null;show('join')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cfg] button');if(!b)return;const k=b.closest('[data-cfg]').dataset.cfg;S.cfg[k]=k==='lim'?+b.dataset.v:b.dataset.v;readLoc&&$('local').hidden===false&&readLoc();
   if(!$('local').hidden)drawLocal();else onState()});
 $('local').addEventListener('submit',e=>{e.preventDefault();readLoc();S.G={v:0};const G=newGame(locN.map((n,i)=>({id:'L'+i,nm:(n.trim()||'친구'+(i+1)).slice(0,6)})),S.cfg);$('lobbyBtn').hidden=false;$('rulesBtn').hidden=false;wake(true);publish(G)});
-$('lobbyBtn').addEventListener('click',()=>{if(['snow','fruit','sleep','king','liar','code','tile','mafia','wolf','omok'].includes(S.mode)){if(confirmBox(true))window[S.mode+'Again']();return}if(!confirmBox())return;if(S.mode==='local'){store.set('wb_local','');S.G=null;show('local');drawLocal();$('timeTag').hidden=true;return}publish({ph:'lobby'})});
+$('lobbyBtn').addEventListener('click',()=>{if(['snow','fruit','sleep','king','liar','code','tile','mafia','wolf','omok','yacht'].includes(S.mode)){if(confirmBox(true))window[S.mode+'Again']();return}if(!confirmBox())return;if(S.mode==='local'){store.set('wb_local','');S.G=null;show('local');drawLocal();$('timeTag').hidden=true;return}publish({ph:'lobby'})});
 let askT=0;function confirmBox(force){if((force||S.G&&S.G.ph==='play')&&Date.now()-askT>4000){askT=Date.now();$('lobbyBtn').textContent='한 번 더 누르면 새 게임';setTimeout(()=>$('lobbyBtn').textContent='새 게임',4000);return false}$('lobbyBtn').textContent='새 게임';return true}
 
 /* ---------- comfort ---------- */
-const GNAME={travel:'지구 한 바퀴 여행',snow:'눈싸움 대작전',fruit:'다섯이면 땡!',sleep:'잠꾸러기 동물 깨우기',king:'꼴찌에서 왕까지',liar:'라이어 찾기',code:'숫자 암호 풀기',tile:'숫자 타일 맞추기',omok:'오목',mafia:'마피아 게임',wolf:'하룻밤 늑대 마을'};
-const GROOT={snow:'sb',fruit:'ft',sleep:'zz',king:'kg',liar:'lr',code:'cd',tile:'tl',omok:'om',mafia:'mf',wolf:'ww'};
+const GNAME={yacht:'요트 다이스',travel:'지구 한 바퀴 여행',snow:'눈싸움 대작전',fruit:'다섯이면 땡!',sleep:'잠꾸러기 동물 깨우기',king:'꼴찌에서 왕까지',liar:'라이어 찾기',code:'숫자 암호 풀기',tile:'숫자 타일 맞추기',omok:'오목',mafia:'마피아 게임',wolf:'하룻밤 늑대 마을'};
+const GROOT={yacht:'yd',snow:'sb',fruit:'ft',sleep:'zz',king:'kg',liar:'lr',code:'cd',tile:'tl',omok:'om',mafia:'mf',wolf:'ww'};
 let wl=null,wlOn=false;
 function wake(on){wlOn=on;try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x;x.addEventListener('release',()=>{wl=null})}).catch(()=>{});if(!on&&wl){wl.release().catch(()=>{});wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wlOn)wake(true)});
@@ -402,7 +402,7 @@ $('startBtn').addEventListener('click',()=>{const pl=members().filter(m=>!m.sp).
 /* ---------- render ---------- */
 function myTurn(G){if(S.mode==='local')return true;const p=C(G);if(p.id===pid)return true;return !members().some(m=>m.pid===p.id)}
 function onState(){
-  if(['snow','fruit','sleep','king','liar','code','tile','mafia','wolf','omok'].includes(S.mode))return;
+  if(['snow','fruit','sleep','king','liar','code','tile','mafia','wolf','omok','yacht'].includes(S.mode))return;
   if(S.mode==='room'){const g=bestG();if(g&&!S.G)S.shown.v=g.v;if(g&&(!S.G||g.v>S.G.v))S.G=g;else if(g&&S.G&&g.v===S.G.v)S.G=g}
   const G=S.G;
   if(S.mode==='room'&&(!G||G.ph==='lobby'))return drawLobby();
@@ -473,7 +473,7 @@ function midHTML(G){
 }
 function endHTML(G){
   const t=G.pl.map((p,i)=>({i,v:p.out?-1:assets(G,i)})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...t.map(x=>x.v));
-  const w=G.pl[t[0].i];
+  const w=G.pl[t[0].i];if(window.REC)REC('travel',G.pl.map(p=>p.nm),[w.nm],G.v);
   return `<h2>${esc(w.nm)} 우승!</h2><p class="sm">${alive(G)<=1?'다른 사람이 모두 파산했어요.':'시간이 다 됐어요. 재산 = 돈 + 땅값 + 건물값'}</p>
   <div class="res">${t.map((x,r)=>`<div style="--pc:${PC[x.i]}"><b style="font-weight:400">${r+1}등</b><b style="font-weight:400">${esc(G.pl[x.i].nm)}</b><span style="width:${x.v<0?4:Math.max(4,x.v/mx*100)}%"></span><b style="font-weight:400">${x.v<0?'파산':won(x.v)}</b></div>`).join('')}</div>
   <div class="row"><button class="go" data-a="again">${S.mode==='room'?'대기실로':'한 판 더'}</button></div>`;
@@ -597,6 +597,7 @@ function botTurn(){const G=S.G;if(!G||G.ph!=='play')return;const ms=members();if
     if(G.step==='resp'){const t=G.pl[G.pend.q[0]];act(t.hand.includes('dodge')?'dodge':'take');return}
     if(G.step==='disc'){const k=p.hand.length-Math.max(0,p.hp);const order=p.hand.map((c,i)=>[c,i]).sort((a,b)=>({ball:3,dodge:1,choco:0,bomb:2,grab:4,glove:5,fort:5})[b[0]]-({ball:3,dodge:1,choco:0,bomb:2,grab:4,glove:5,fort:5})[a[0]]);act('disc',order.slice(0,k).map(x=>x[1]));return}
     const H=p.hand,al=alive(G).filter(i=>i!==me);
+    if((window.BOTMISS&&Math.random()<BOTMISS())){let k;if(!G.thrown&&(k=H.indexOf('ball'))>=0){const t=al.filter(i=>dist(G,me,i)<=reach(G,me));if(t.length){act('play',k,t[rnd(t.length)]);return}}act('end');return}
     /* 남의 숨은 역할은 안 봐요. 대장(공개)과 지금까지 누가 누구를 공격했는지만 보고 판단해요 */
     const chief=G.pl.findIndex(q=>q.role==='chief'),A=G.atk||{},hit=(a,b)=>A[a+'>'+b]||0;
     const susp=i=>{let v=hit(i,chief)*3;for(const k in A){const [a,b]=k.split('>').map(Number);if(a===i&&b!==chief&&hit(b,chief))v-=2*A[k];if(b===i&&a!==chief&&hit(a,chief))v-=1}return v};
@@ -672,16 +673,16 @@ function act(a,x,y){
   if(a==='play'){
     if(G.step!=='main')return;const k=p.hand[x];if(!k)return;const K=KIND[k];
     if(k==='dodge')return;
-    if(k==='ball'){if(G.thrown||y==null||G.pl[y].out||y===me||dist(G,me,y)>reach(G,me))return;G.thrown=1;p.hand.splice(x,1);G.disc.push(k);G.atk=G.atk||{};G.atk[me+'>'+y]=(G.atk[me+'>'+y]||0)+1;G.pend={k:'ball',from:me,q:[y]};G.step='resp';log(G,`${p.nm} → ${G.pl[y].nm}에게 눈뭉치!`)}
-    else if(k==='bomb'){p.hand.splice(x,1);G.disc.push(k);const al=alive(G),s=al.indexOf(me);G.pend={k:'bomb',from:me,q:al.slice(s+1).concat(al.slice(0,s))};G.step='resp';log(G,`${p.nm}: 눈 폭탄! 모두 피하세요!`)}
-    else if(k==='choco'){if(p.hp>=p.max)return;p.hand.splice(x,1);G.disc.push(k);p.hp++;log(G,`${p.nm}: 핫초코로 눈송이 1개 회복`)}
-    else if(k==='grab'){if(y==null||y===me||G.pl[y].out||dist(G,me,y)>1||!G.pl[y].hand.length)return;p.hand.splice(x,1);G.disc.push(k);G.atk=G.atk||{};G.atk[me+'>'+y]=(G.atk[me+'>'+y]||0)+1;const t=G.pl[y];const c=t.hand.splice(rnd(t.hand.length),1)[0];p.hand.push(c);log(G,`${p.nm}: ${t.nm}의 카드를 슬쩍!`)}
+    if(k==='ball'){if(G.thrown||y==null||G.pl[y].out||y===me||dist(G,me,y)>reach(G,me))return;G.thrown=1;p.hand.splice(x,1);G.disc.push(k);G.atk=G.atk||{};G.atk[me+'>'+y]=(G.atk[me+'>'+y]||0)+1;G.pend={k:'ball',from:me,q:[y]};G.step='resp';G.fx={id:Math.random().toString(36).slice(2,7),k:'ball',a:me,b:y};log(G,`${p.nm} → ${G.pl[y].nm}에게 눈뭉치!`)}
+    else if(k==='bomb'){p.hand.splice(x,1);G.disc.push(k);const al=alive(G),s=al.indexOf(me);G.pend={k:'bomb',from:me,q:al.slice(s+1).concat(al.slice(0,s))};G.step='resp';G.fx={id:Math.random().toString(36).slice(2,7),k:'bomb',a:me};log(G,`${p.nm}: 눈 폭탄! 모두 피하세요!`)}
+    else if(k==='choco'){if(p.hp>=p.max)return;p.hand.splice(x,1);G.disc.push(k);p.hp++;log(G,`${p.nm}: 핫초코로 눈송이 1개 회복`);G.fx={id:Math.random().toString(36).slice(2,7),k:'heal',a:me}}
+    else if(k==='grab'){if(y==null||y===me||G.pl[y].out||dist(G,me,y)>1||!G.pl[y].hand.length)return;p.hand.splice(x,1);G.disc.push(k);G.atk=G.atk||{};G.atk[me+'>'+y]=(G.atk[me+'>'+y]||0)+1;const t=G.pl[y];const c=t.hand.splice(rnd(t.hand.length),1)[0];p.hand.push(c);log(G,`${p.nm}: ${t.nm}의 카드를 슬쩍!`);G.fx={id:Math.random().toString(36).slice(2,7),k:'grab',a:me,b:y}}
     else if(K.eq){if(p.eq.includes(k))return;p.hand.splice(x,1);p.eq.push(k);log(G,`${p.nm}: ${K.n}을(를) 놓았어요`)}
   }
   else if(a==='dodge'||a==='take'){
     if(G.step!=='resp'||!G.pend)return;const t=G.pend.q[0],tp=G.pl[t];
-    if(a==='dodge'){const k=tp.hand.indexOf('dodge');if(k<0)return;tp.hand.splice(k,1);G.disc.push('dodge');log(G,`${tp.nm}: 휙 피했어요!`)}
-    else{log(G,`${tp.nm}: 맞았어요! 눈송이 −1`);hurt(G,t,G.pend.from)}
+    if(a==='dodge'){const k=tp.hand.indexOf('dodge');if(k<0)return;tp.hand.splice(k,1);G.disc.push('dodge');log(G,`${tp.nm}: 휙 피했어요!`);G.fx={id:Math.random().toString(36).slice(2,7),k:'dodge',a:G.pend.from,b:t}}
+    else{log(G,`${tp.nm}: 맞았어요! 눈송이 −1`);G.fx={id:Math.random().toString(36).slice(2,7),k:'hit',a:G.pend.from,b:t};hurt(G,t,G.pend.from)}
     G.pend.q.shift();if(G.ph==='play')respondNext(G);
   }
   else if(a==='end'){
@@ -696,6 +697,37 @@ function act(a,x,y){
   S.sel=-1;S.disc=[];publish(G);
 }
 
+
+/* ---------- effects: who threw at whom, dodge, hit ---------- */
+let lastFx=null;
+function fxSnd(k){const a=window.AC&&window.AC();if(!a||localStorage.getItem('wb_snd')==='0')return;const t=a.currentTime;
+  const nz=(d,vol,f0,f1,w)=>{const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.5);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.setValueAtTime(f0,t+(w||0));f.frequency.exponentialRampToValueAtTime(f1,t+(w||0)+d);f.Q.value=1.2;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t+(w||0))};
+  const tn=(f0,f1,d,vol,w,type)=>{const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t+(w||0));o.frequency.exponentialRampToValueAtTime(f1,t+(w||0)+d);g.gain.setValueAtTime(vol,t+(w||0));g.gain.exponentialRampToValueAtTime(.0001,t+(w||0)+d);o.connect(g);g.connect(a.destination);o.start(t+(w||0));o.stop(t+(w||0)+d+.05)};
+  if(k==='throw'){nz(.45,.5,600,3000)}
+  else if(k==='hit'){nz(.18,.9,900,200);tn(160,60,.25,.5)}
+  else if(k==='dodge'){nz(.3,.6,3000,900);tn(900,1500,.18,.12,0,'triangle')}
+  else if(k==='bomb'){nz(.8,.9,300,80);tn(110,40,.6,.6)}
+  else if(k==='heal'){[660,880,1100].forEach((f,i)=>tn(f,f,.2,.12,i*.09,'triangle'))}
+  else if(k==='grab'){tn(500,1200,.15,.15,0,'square')}}
+function seatC(i){const e=document.querySelector(`#sbSeats [data-seat="${i}"]`);if(!e)return null;const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,e}}
+function banner(t,c){const m=document.getElementById('sbMid'),mr=m?m.getBoundingClientRect():{top:200};const b=document.createElement('div');b.textContent=t;b.style.cssText=`position:fixed;left:50%;top:${Math.max(60,mr.top+34)}px;transform:translate(-50%,-50%);z-index:75;background:${c||'#173049'};color:#fff;font-size:clamp(24px,5vw,40px);padding:10px 26px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap`;document.body.appendChild(b);
+  b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.05)',offset:.15},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.8},{opacity:0,transform:'translate(-50%,-70%) scale(1)'}],{duration:1900,easing:'ease-out'}).onfinish=()=>b.remove()}
+function word(c,t,col){const w=document.createElement('div');w.textContent=t;w.style.cssText=`position:fixed;left:${c.x}px;top:${c.y}px;z-index:76;font-size:38px;font-weight:700;color:${col};-webkit-text-stroke:2px #173049;pointer-events:none;transform:translate(-50%,-50%)`;document.body.appendChild(w);
+  w.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-90%) scale(1.3)',opacity:1,offset:.3},{transform:'translate(-50%,-160%) scale(1)',opacity:0}],{duration:1200,easing:'ease-out'}).onfinish=()=>w.remove()}
+function ball(a,b,done){const s=document.createElement('div');s.style.cssText=`position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:76;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,#e6f2ff 60%,#9fc7e8);box-shadow:0 6px 14px rgba(0,0,0,.35);border:2px solid #173049`;document.body.appendChild(s);
+  const mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-140;const K=[];for(let k=0;k<=12;k++){const t=k/12,x=(1-t)*(1-t)*a.x+2*(1-t)*t*mx+t*t*b.x,y=(1-t)*(1-t)*a.y+2*(1-t)*t*my+t*t*b.y;K.push({transform:`translate(${x}px,${y}px) rotate(${t*540}deg) scale(${1+.5*Math.sin(Math.PI*t)})`})}
+  s.animate(K,{duration:750,easing:'cubic-bezier(.3,.1,.5,1)'}).onfinish=()=>{s.remove();done&&done()}}
+function line(a,b){const l=document.createElement('div');const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);l.style.cssText=`position:fixed;left:${a.x}px;top:${a.y}px;width:${len}px;height:6px;margin-top:-3px;z-index:74;transform-origin:0 50%;transform:rotate(${Math.atan2(dy,dx)}rad);background:repeating-linear-gradient(90deg,#ff6b4a 0 14px,transparent 14px 24px);pointer-events:none;border-radius:3px`;document.body.appendChild(l);l.animate([{opacity:0},{opacity:.9,offset:.2},{opacity:.9,offset:.8},{opacity:0}],{duration:2200}).onfinish=()=>l.remove()}
+function shake(e,dir){e.animate(dir?[{transform:'none'},{transform:'translateX(-40px) rotate(-8deg)'},{transform:'translateX(30px) rotate(6deg)'},{transform:'none'}]:[{transform:'none',filter:'none'},{transform:'scale(.92)',filter:'brightness(1.6) saturate(.4)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none',filter:'none'}],{duration:dir?600:550,easing:'ease-out'})}
+function snowFx(G){const f=G.fx;if(!f||f.id===lastFx)return;const first=lastFx===null;lastFx=f.id;if(first)return;
+  const N=i=>G.pl[i]?G.pl[i].nm:'';const A=seatC(f.a),B=f.b!=null?seatC(f.b):null;
+  if(f.k==='ball'&&A&&B){banner(`${N(f.a)} ➜ ${N(f.b)} 눈뭉치!`,'#2f7fe0');line(A,B);fxSnd('throw');ball(A,B,()=>{word(B,'?!','#ffcf33');B.e.animate([{outline:'0 solid #ff6b4a'},{outline:'6px solid #ff6b4a'},{outline:'0 solid #ff6b4a'}],{duration:900,iterations:2})})}
+  else if(f.k==='bomb'&&A){banner(`${N(f.a)}: 눈 폭탄! 모두 피해요!`,'#d8452b');fxSnd('bomb');G.pl.forEach((p,i)=>{if(i===f.a||p.out)return;const C=seatC(i);if(C)ball(A,C)});}
+  else if(f.k==='dodge'&&B){banner(`${N(f.b)}: 휙! 피했어요`,'#21a366');fxSnd('dodge');word(B,'휙!','#7dffb0');shake(B.e,1)}
+  else if(f.k==='hit'&&B){banner(`${N(f.b)} 퍽! 맞았어요`,'#d8452b');fxSnd('hit');word(B,'퍽!','#fff');shake(B.e,0);
+    for(let k=0;k<10;k++){const d=document.createElement('i');d.style.cssText=`position:fixed;left:${B.x}px;top:${B.y}px;width:12px;height:12px;border-radius:50%;background:#fff;border:1px solid #9fc7e8;z-index:76;pointer-events:none`;document.body.appendChild(d);const an=Math.random()*6.28,r=50+Math.random()*50;d.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(${Math.cos(an)*r-6}px,${Math.sin(an)*r-6}px) scale(.3)`,opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>d.remove()}}
+  else if(f.k==='heal'&&A){fxSnd('heal');word(A,'☕ +1','#ffd27a')}
+  else if(f.k==='grab'&&A&&B){banner(`${N(f.a)} ➜ ${N(f.b)} 카드 슬쩍!`,'#7a5cff');fxSnd('grab');line(B,A);word(B,'슬쩍!','#c9b6ff')}}
 /* ---------- view ---------- */
 function myIdx(G){return G.pl.findIndex(p=>p.id===pid)}
 const present=id=>members().some(m=>m.pid===id);
@@ -725,6 +757,7 @@ function draw(){
   $('sbMe').innerHTML=me?`<span>나는</span><span class="role" style="background:${ROLE[me.role].c}">${ROLE[me.role].n}</span><span>${GOAL[me.role]}</span>${me.out?'<b class="bad">(아웃)</b>':''}`:'<span>구경하는 중이에요. 역할은 게임이 끝나면 보여요.</span>';
   // targeting
   const selK=S.sel>=0?G.pl[G.cur].hand[S.sel]:null,targeting=!end&&canAct(G,G.cur)&&G.step==='main'&&selK&&KIND[selK].tg&&!(selK==='ball'&&G.thrown);
+  setTimeout(()=>snowFx(G),0);
   $('sbSeats').innerHTML=G.pl.map((p,i)=>{
     const show=end||p.out||p.role==='chief'||i===mi;
     let tg=false;if(targeting&&i!==G.cur&&!p.out){const d=dist(G,G.cur,i);tg=selK==='ball'?d<=reach(G,G.cur):d<=1&&p.hand.length>0}
@@ -733,7 +766,7 @@ function draw(){
   // middle
   let mid='';
   const logH=`<div class="sblog">${G.log.map(esc).map(t=>`<div>${t}</div>`).join('')}</div>`;
-  if(end){const w=G.win;mid=`<h2>${w==='chief'?'대장 팀':w==='prank'?'장난꾸러기 팀':'외톨이'} 승리!</h2><p>${G.pl.filter(p=>w==='chief'?(p.role==='chief'||p.role==='aide'):p.role===w).map(p=>esc(p.nm)).join(', ')}</p>${logH}<div class="row"><button class="go" id="sbAgain">대기실로</button></div>`}
+  if(end){const w=G.win;if(window.REC)REC('snow',G.pl.map(p=>p.nm),G.pl.filter(p=>w==='chief'?(p.role==='chief'||p.role==='aide'):p.role===w).map(p=>p.nm),G.v);mid=`<h2>${w==='chief'?'대장 팀':w==='prank'?'장난꾸러기 팀':'외톨이'} 승리!</h2><p>${G.pl.filter(p=>w==='chief'?(p.role==='chief'||p.role==='aide'):p.role===w).map(p=>esc(p.nm)).join(', ')}</p>${logH}<div class="row"><button class="go" id="sbAgain">대기실로</button></div>`}
   else if(G.step==='resp'){
     const tp=G.pl[tgt],mine=canAct(G,tgt),hasD=tp.hand.includes('dodge');
     mid=`<h2>${esc(tp.nm)}, ${pd.k==='ball'?'눈뭉치가 날아와요!':'눈 폭탄이 터져요!'}</h2>${mine?`<p>${tp.id===pid?'':'(자리를 비워서 대신 해요) '}피할까요?</p><div class="row"><button class="go" data-a="dodge" ${hasD?'':'disabled'}>휙 피하기 내기</button><button class="no" data-a="take">맞을게요</button></div>${hasD?'':'<p class="sm">피하기 카드가 없어요.</p>'}`:'<p>피할지 고르는 중…</p>'}${logH}`;
@@ -945,7 +978,7 @@ function draw(){
   let fl='';
   if(G.fl&&G.fl.t==='ok')fl=`<div class="ftflash ok">땡! ${esc(G.pl[G.fl.w].nm)}이(가) 카드 ${G.fl.n}장을 가져가요!${G.fl.ms!=null?` <small style="font-size:.55em;color:var(--soft)">(${G.fl.ms/1000}초 차이)</small>`:''}</div>`;
   if(G.fl&&G.fl.t==='bad')fl=`<div class="ftflash bad">앗! 5개가 아니에요. ${G.fl.ws.map(i=>esc(G.pl[i].nm)).join(', ')}이(가) 카드를 1장씩 나눠 줘요.</div>`;
-  if(end){const r=G.pl.map((p,i)=>[i,total(p)]).sort((a,b)=>b[1]-a[1]);
+  if(end){const r=G.pl.map((p,i)=>[i,total(p)]).sort((a,b)=>b[1]-a[1]);if(window.REC)REC('fruit',G.pl.map(p=>p.nm),[G.pl[G.win].nm],G.v);
     $('ftMid').innerHTML=`<h2>${esc(G.pl[G.win].nm)} 승리!</h2>${r.map(([i,n],k)=>`<p>${k+1}등 ${esc(G.pl[i].nm)} · 카드 ${n}장</p>`).join('')}<button class="go" id="ftAgain">대기실로</button>`;return}
   const cur=G.pl[G.cur],myT=mi===G.cur;
   const left=G.lim?Math.max(0,Math.ceil((G.lim*60000-(Date.now()-G.t0))/1000)):null;
@@ -1127,7 +1160,7 @@ function draw(){
   $('zBed').innerHTML=G.bed.map((a,i)=>a==null?'<div class="slot empty"></div>':`<button type="button" class="slot${pickBed?' tg':''}" data-bed="${i}" aria-label="잠든 동물">${ZZZ}</button>`).join('');
   const logH=`<div class="zlog">${G.log.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
   let mid='';
-  if(end){mid=`<h2>${esc(G.pl[G.win].nm)} 승리! (${pts(G.pl[G.win])}점)</h2>${logH}<button class="go" id="zAgain">대기실로</button>`}
+  if(end){if(window.REC)REC('sleep',G.pl.map(p=>p.nm),[G.pl[G.win].nm],G.v);mid=`<h2>${esc(G.pl[G.win].nm)} 승리! (${pts(G.pl[G.win])}점)</h2>${logH}<button class="go" id="zAgain">대기실로</button>`}
   else if(G.step==='resp'){const pd=G.pend,t=G.pl[pd.to],need=pd.k==='grab'?'fence':'light',mine=canAct(G,pd.to),has=t.hand.includes(need);
     mid=`<h2>${esc(t.nm)}의 ${AN[pd.an][0]}에게 ${KD[pd.k].n}!</h2>${mine?`<p>${KD[need].n} 카드로 막을까요?</p><div class="row"><button class="go" data-a="block" ${has?'':'disabled'}>${KD[need].n}로 막기</button><button class="no" data-a="allow">그냥 둘게요</button></div>${has?'':`<p class="sm" style="color:var(--soft)">${KD[need].n} 카드가 없어요.</p>`}`:'<p>막을지 고르는 중…</p>'}${logH}`}
   else if(G.step==='pick'){const w=G.pl[G.pick];mid=`<h2>${esc(w.nm)}이(가) 동물을 깨워요!</h2><p>${canAct(G,G.pick)?'위에서 반짝이는 잠든 동물 하나를 누르세요.':'고르는 중…'}</p>${logH}`}
@@ -1175,11 +1208,18 @@ $('zz').addEventListener('click',e=>{
 .ktrick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:110px;align-items:center}
 .klog{font-size:15px;color:var(--soft);display:grid;gap:2px}
 .khand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-#kg .kc{width:70px;height:100px;border:3px solid var(--line);border-radius:12px;background:#fff;color:#22201c;padding:4px;display:grid;grid-template-rows:auto 1fr;justify-items:center;box-shadow:0 4px 0 var(--line);font-size:14px;min-height:0}
-#kg .kc .n{font-size:38px;line-height:1;align-self:center}
+#kg .kc{width:82px;height:118px;border:3px solid var(--line);border-radius:12px;background:#fff;color:#22201c;padding:2px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;box-shadow:0 4px 0 var(--line);font-size:14px;min-height:0}
+#kg .kc .kn{position:absolute;left:6px;top:1px;font-size:22px;line-height:1.1;font-weight:700;-webkit-text-stroke:.5px #173049}
+#kg .kc .kpic,#kg .kc>svg{width:62px;height:62px;flex:none}
+#kg .kc .kt{font-size:10.5px;line-height:1.2;color:#3a3a36;white-space:nowrap}
 #kg .kc.sel{background:#ffcf33!important;transform:translateY(-8px)}
-#kg .kc.small{width:58px;height:84px;box-shadow:none}
-#kg .kc.small .n{font-size:30px}
+#kg .kc.small{width:64px;height:92px;box-shadow:none}
+#kg .kc.small .kpic,#kg .kc.small>svg{width:46px;height:46px}
+#kg .kc.small .kt{font-size:9px}
+#kg .kc.small .kn{font-size:18px}
+#kg .ktrick .kc{width:84px!important;height:120px!important;flex:none}
+#kg .ktrick .kc .kpic,#kg .ktrick .kc>svg{width:62px!important;height:62px!important}
+#kg .ktrick .kc .kt{font-size:10.5px}#kg .ktrick .kc .kn{font-size:22px}
 </style>
 
 <div id="kg" hidden>
@@ -1213,7 +1253,28 @@ let pid=store.get('wb_pid');if(!pid){pid=Math.random().toString(36).slice(2,12);
 const W=13; // 별 카드
 const COL=['','#d4a106','#e0603a','#d84a7a','#a64fd6','#6c5ce7','#2f7fe0','#1aa0b8','#21a366','#6aa832','#b38a2a','#8a6a50','#6b7280'];
 const STAR='<svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 2l3 7 7 .6-5.4 4.6 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.6 9 9z" fill="#ffcf33" stroke="#173049" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-const cardHTML=(c,cls,attr)=>`<button type="button" class="kc ${cls||''}" ${attr||''}>${c===W?`<small>별</small>${STAR}`:`<small>&nbsp;</small><span class="n" style="color:${COL[c]}">${c}</span>`}</button>`;
+/* 카드 그림: 동물 왕국 (1 사자 왕 ~ 12 생쥐 막내) */
+const KL='#173049';
+const eyes=(y=27,dx=6)=>`<circle cx="${32-dx}" cy="${y}" r="2.6" fill="${KL}"/><circle cx="${32+dx}" cy="${y}" r="2.6" fill="${KL}"/><circle cx="${32-dx+.9}" cy="${y-.9}" r=".8" fill="#fff"/><circle cx="${32+dx+.9}" cy="${y-.9}" r=".8" fill="#fff"/>`;
+const smile=(y=34)=>`<path d="M27 ${y}q5 4 10 0" fill="none" stroke="${KL}" stroke-width="2" stroke-linecap="round"/>`;
+const cheeks=(y=32)=>`<circle cx="22" cy="${y}" r="2.6" fill="#ff9aa2" opacity=".7"/><circle cx="42" cy="${y}" r="2.6" fill="#ff9aa2" opacity=".7"/>`;
+const body=(c)=>`<path d="M16 62q2-16 16-16t16 16z" fill="${c}" stroke="${KL}" stroke-width="2.2"/>`;
+const head=(c,r=14)=>`<circle cx="32" cy="29" r="${r}" fill="${c}" stroke="${KL}" stroke-width="2.2"/>`;
+const A={
+1:{n:'사자 왕',s:`<circle cx="32" cy="30" r="20" fill="#e08a1e" stroke="${KL}" stroke-width="2.2"/>${body('#c0392b')}<path d="M24 50l8 6 8-6" fill="#ffd54a" stroke="${KL}" stroke-width="1.6"/>${head('#ffc65c',13)}${eyes(28,5)}<ellipse cx="32" cy="33" rx="4" ry="3" fill="#8a4b12"/>${smile(36)}<path d="M20 15l4-9 4 6 4-8 4 8 4-6 4 9z" fill="#ffd54a" stroke="${KL}" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="9" r="1.8" fill="#e74c3c"/>`},
+2:{n:'부엉이 박사',s:`${body('#6b4fa0')}<path d="M18 22l4-10 6 7M46 22l-4-10-6 7" fill="#a0784f" stroke="${KL}" stroke-width="2" stroke-linejoin="round"/>${head('#b98a5c',15)}<circle cx="26" cy="28" r="6" fill="#fff" stroke="${KL}" stroke-width="1.8"/><circle cx="38" cy="28" r="6" fill="#fff" stroke="${KL}" stroke-width="1.8"/><circle cx="26" cy="28" r="2.6" fill="${KL}"/><circle cx="38" cy="28" r="2.6" fill="${KL}"/><path d="M32 33l-3 3h6z" fill="#f2a516" stroke="${KL}" stroke-width="1.2"/><rect x="20" y="10" width="24" height="4" fill="#222" stroke="${KL}"/><path d="M24 10l8-5 8 5z" fill="#222"/><path d="M42 12v8" stroke="#ffcf33" stroke-width="2"/>`},
+3:{n:'코끼리 장군',s:`${body('#2f6fb0')}<circle cx="16" cy="29" r="9" fill="#9fb3c8" stroke="${KL}" stroke-width="2"/><circle cx="48" cy="29" r="9" fill="#9fb3c8" stroke="${KL}" stroke-width="2"/>${head('#b7c7d8',13)}${eyes(26,5)}<path d="M32 30q-1 12 6 14" fill="none" stroke="${KL}" stroke-width="6" stroke-linecap="round"/><path d="M32 30q-1 12 6 14" fill="none" stroke="#b7c7d8" stroke-width="2.6" stroke-linecap="round"/><path d="M21 17q11-10 22 0z" fill="#c0392b" stroke="${KL}" stroke-width="2"/><path d="M32 8v-4" stroke="#ffcf33" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="52" r="2" fill="#ffcf33"/><circle cx="38" cy="52" r="2" fill="#ffcf33"/>`},
+4:{n:'여우 상인',s:`${body('#21a366')}<path d="M19 22l2-14 9 9M45 22l-2-14-9 9" fill="#ef7f2d" stroke="${KL}" stroke-width="2" stroke-linejoin="round"/>${head('#ef7f2d',13)}<path d="M23 32q9 10 18 0q-9 4-18 0z" fill="#fff"/>${eyes(27,5)}<circle cx="32" cy="34" r="2" fill="${KL}"/><circle cx="47" cy="52" r="6" fill="#ffcf33" stroke="${KL}" stroke-width="1.8"/><text x="47" y="55" font-size="8" text-anchor="middle" fill="${KL}" font-weight="700">₩</text>`},
+5:{n:'곰 대장장이',s:`${body('#5b5a56')}<circle cx="21" cy="17" r="5" fill="#8a5a2b" stroke="${KL}" stroke-width="2"/><circle cx="43" cy="17" r="5" fill="#8a5a2b" stroke="${KL}" stroke-width="2"/>${head('#a06a35',14)}<ellipse cx="32" cy="34" rx="6" ry="4.5" fill="#e3c08f"/>${eyes(27,6)}<circle cx="32" cy="32.5" r="2" fill="${KL}"/><path d="M44 44l8-8" stroke="#8a5a2b" stroke-width="3"/><rect x="47" y="31" width="10" height="6" rx="1" transform="rotate(45 52 34)" fill="#9aa3ad" stroke="${KL}" stroke-width="1.6"/>`},
+6:{n:'토끼 요리사',s:`${body('#fff')}<path d="M26 18q-4-16 1-16t3 16M38 18q4-16-1-16t-3 16" fill="#fff" stroke="${KL}" stroke-width="2"/>${head('#fff',13)}${eyes(28,5)}${cheeks(32)}<path d="M30 33l2 2 2-2" fill="none" stroke="${KL}" stroke-width="1.6"/><path d="M22 16q0-8 10-6 10-2 10 6z" fill="#fff" stroke="${KL}" stroke-width="2"/><path d="M36 52h12" stroke="${KL}" stroke-width="2"/><ellipse cx="44" cy="50" rx="6" ry="3" fill="#f6d365" stroke="${KL}" stroke-width="1.5"/>`},
+7:{n:'거북이 우체부',s:`<ellipse cx="32" cy="52" rx="18" ry="10" fill="#3c9d5d" stroke="${KL}" stroke-width="2.2"/><path d="M22 50h20M27 44v14M37 44v14" stroke="#2b7a46" stroke-width="1.6"/>${head('#8fd19e',12)}${eyes(28,5)}${smile(33)}<path d="M20 22h24l-3-7H23z" fill="#2f7fe0" stroke="${KL}" stroke-width="2" stroke-linejoin="round"/><rect x="42" y="36" width="12" height="9" rx="1" fill="#fff" stroke="${KL}" stroke-width="1.6"/><path d="M42 36l6 5 6-5" fill="none" stroke="${KL}" stroke-width="1.4"/>`},
+8:{n:'고양이 재봉사',s:`${body('#d84a7a')}<path d="M20 22l1-12 8 7M44 22l-1-12-8 7" fill="#f2b35b" stroke="${KL}" stroke-width="2" stroke-linejoin="round"/>${head('#f2b35b',13)}${eyes(28,5)}<path d="M30 32l2 1.5 2-1.5" fill="#ff8fa3" stroke="${KL}" stroke-width="1.2"/><path d="M18 31h8M18 34h8M38 31h8M38 34h8" stroke="${KL}" stroke-width="1"/><path d="M44 46l10-10" stroke="#9aa3ad" stroke-width="2"/><circle cx="54" cy="36" r="1.4" fill="none" stroke="${KL}"/><path d="M44 46q-4 6-10 4" fill="none" stroke="#e0603a" stroke-width="1.6"/>`},
+9:{n:'강아지 문지기',s:`${body('#2f7fe0')}<ellipse cx="19" cy="28" rx="5" ry="10" fill="#8a6a50" stroke="${KL}" stroke-width="2"/><ellipse cx="45" cy="28" rx="5" ry="10" fill="#8a6a50" stroke="${KL}" stroke-width="2"/>${head('#e9c995',13)}${eyes(27,5)}<ellipse cx="32" cy="33" rx="3.4" ry="2.6" fill="${KL}"/><path d="M32 36v2" stroke="${KL}" stroke-width="1.6"/><path d="M50 30v30" stroke="#8a6a50" stroke-width="3"/><path d="M46 30l4-8 4 8z" fill="#9aa3ad" stroke="${KL}" stroke-width="1.4"/>`},
+10:{n:'다람쥐 농부',s:`<path d="M44 58q16-6 8-24-6-10-12 0" fill="#c97b3a" stroke="${KL}" stroke-width="2"/>${body('#6aa832')}<circle cx="23" cy="17" r="4" fill="#c97b3a" stroke="${KL}" stroke-width="2"/><circle cx="41" cy="17" r="4" fill="#c97b3a" stroke="${KL}" stroke-width="2"/>${head('#d9914d',12)}${eyes(28,5)}${smile(33)}<path d="M19 21q13-10 26 0" fill="#e8c35a" stroke="${KL}" stroke-width="2"/><path d="M16 21h32" stroke="${KL}" stroke-width="2"/><ellipse cx="22" cy="52" rx="4" ry="5" fill="#8a5a2b" stroke="${KL}" stroke-width="1.4"/>`},
+11:{n:'오리 뱃사공',s:`<path d="M10 54h44l-6 8H16z" fill="#8a5a2b" stroke="${KL}" stroke-width="2"/>${`<path d="M20 54q2-12 12-12t12 12z" fill="#fff" stroke="${KL}" stroke-width="2"/>`}${head('#fff59d',12)}${eyes(26,5)}<path d="M26 32q6-4 12 0q-6 5-12 0z" fill="#f2a516" stroke="${KL}" stroke-width="1.6"/><path d="M48 30l-6 26" stroke="#8a5a2b" stroke-width="2.4"/><path d="M22 18h20l-2-5H24z" fill="#1aa0b8" stroke="${KL}" stroke-width="1.8"/>`},
+12:{n:'생쥐 막내',s:`${body('#b0a8a0')}<circle cx="18" cy="20" r="8" fill="#d6d0ca" stroke="${KL}" stroke-width="2"/><circle cx="46" cy="20" r="8" fill="#ffc4cc" stroke="${KL}" stroke-width="2"/><circle cx="18" cy="20" r="4" fill="#ffc4cc"/>${head('#d6d0ca',12)}${eyes(28,4.5)}<circle cx="32" cy="33" r="2" fill="#ff8fa3"/><path d="M24 34h-7M24 36h-6M40 34h7M40 36h6" stroke="${KL}" stroke-width="1"/><path d="M48 60V40" stroke="#8a5a2b" stroke-width="2.4"/><path d="M42 40h12l-2-6h-8z" fill="#e8c35a" stroke="${KL}" stroke-width="1.4"/>`},
+};
+const cardHTML=(c,cls,attr)=>`<button type="button" class="kc ${cls||''}" ${attr||''}>${c===W?`<b class="kn" style="color:#d4a106">★</b>${STAR}<span class="kt">별 (아무 숫자)</span>`:`<b class="kn" style="color:${COL[c]}">${c}</b><svg viewBox="0 0 64 64" class="kpic">${A[c].s}</svg><span class="kt">${A[c].n}</span>`}</button>`;
 const TITLES=n=>{const t=[];for(let i=0;i<n;i++)t.push(i===0?'왕':i===n-1?'농부':i===1?'귀족':i===n-2&&n>3?'하인':'시민');return t};
 
 /* net */
@@ -1300,6 +1361,7 @@ function botTurn(){const G=S.G;if(!G||G.ph!=='play')return;const ms=members();if
     const ns=Object.keys(cnt).map(Number).filter(n=>n!==W).sort((a,b)=>b-a),groups=ns.length+(stars.length?1:0);
     /* 남은 묶음 수가 적은 사람이 있으면 더 세게 막아요(공개된 손패 수만 봐요) */
     const danger=G.pl.some((q,j)=>j!==who&&q.hand.length&&q.hand.length<=3);
+    if((window.BOTMISS&&Math.random()<BOTMISS())&&ns.length){if(G.trick){const ok=ns.filter(n=>n<G.trick.n&&cnt[n].length>=G.trick.c);if(ok.length&&Math.random()<.5){act('play',cnt[ok[rnd(ok.length)]].slice(0,G.trick.c));return}act('pass');return}act('play',cnt[ns[rnd(ns.length)]]);return}
     if(!G.trick){
       if(!ns.length){act('play',stars);return}
       if(groups<=2){ /* 거의 끝: 센 묶음으로 선을 잡고 나머지를 털어요 */
@@ -1335,7 +1397,7 @@ function draw(){
   $('kSeats').innerHTML=G.pl.map((p,i)=>{const fr=G.fin.indexOf(i);return `<div class="kseat${i===G.cur&&!end?' cur':''}${p.out?' done':''}"><b>${esc(p.nm)}${i===mi?' (나)':''}</b>${p.title?`<span class="ktitle" style="background:${p.title==='왕'?'#e0a100':p.title==='농부'?'#7a6a55':'#2f7fe0'}">${p.title}</span>`:''}<small>카드 ${p.hand.length}장 · 점수 ${p.score}${fr>=0?` · ${fr+1}등`:''}${G.passed.includes(i)&&!p.out?' · 패스':''}</small></div>`}).join('');
   const logH=`<div class="klog">${G.log.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
   let mid='',handOf=mi,mode='';
-  if(end){const r=G.pl.map((p,i)=>[i,p.score]).sort((a,b)=>b[1]-a[1]);mid=`<h2>${esc(G.pl[r[0][0]].nm)} 최종 우승!</h2>${r.map(([i,s],k)=>`<p>${k+1}등 ${esc(G.pl[i].nm)} · ${s}점</p>`).join('')}<p class="sm" style="color:var(--soft)">판마다 1등이 가장 많은 점수를 받아요.</p><button class="go" id="kAgain">대기실로</button>`}
+  if(end){const r=G.pl.map((p,i)=>[i,p.score]).sort((a,b)=>b[1]-a[1]);if(window.REC)REC('king',G.pl.map(p=>p.nm),[G.pl[r[0][0]].nm],G.v);mid=`<h2>${esc(G.pl[r[0][0]].nm)} 최종 우승!</h2>${r.map(([i,s],k)=>`<p>${k+1}등 ${esc(G.pl[i].nm)} · ${s}점</p>`).join('')}<p class="sm" style="color:var(--soft)">판마다 1등이 가장 많은 점수를 받아요.</p><button class="go" id="kAgain">대기실로</button>`}
   else if(G.step==='tax'){const t=G.tax[0],rec=G.pl[t.to],mine=canAct(G,t.to);
     if(mine){handOf=t.to;mode='ret';const ok=S.sel.length===t.k;mid=`<h2>${esc(rec.nm)}: ${esc(G.pl[t.from].nm)}에게 돌려줄 카드 ${t.k}장</h2><p>아래에서 ${t.k}장을 고르세요. 보통 약한(큰 숫자) 카드를 줘요.</p><div class="row"><button class="go" data-a="ret" ${ok?'':'disabled'}>돌려주기</button></div>${logH}`}
     else mid=`<h2>${esc(rec.nm)}이(가) 카드를 돌려주는 중…</h2>${logH}`}
@@ -1483,8 +1545,8 @@ function host(){
   // computer players
   const g1=G||G0;
   if(g1.step==='talk'){const ci=g1.order[g1.turn],cp=g1.pl[ci];if(cp&&isBot(cp)&&!botT){const v=g1.v,r=g1.round,t=g1.turn;botT=setTimeout(()=>{botT=0;const c=S.G;if(!c||c.round!==r||c.turn!==t||c.step!=='talk')return;const g=clone(c);g.hints=g.hints||{};g.hints[ci]=botHint(g,ci);g.turn++;if(g.turn>=g.order.length)g.step='vote';publish(g);onState()},2600)}}
-  if(g1.step==='vote'){g1.pl.forEach((p,i)=>{if(isBot(p)&&g1.votes[i]==null){const others=g1.pl.map((q,j)=>j).filter(j=>j!==i);let t;if(i===g1.liar){const sc=botSus(g1,i);delete sc[i];t=+Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[Math.random()<.5?0:1]||pickR(others)}else{const sc=botSus(g1,i);t=+Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0]}W().votes[i]=t}})}
-  if(g1.step==='guess'&&isBot(g1.pl[g1.liar])&&!botT){const r=g1.round;botT=setTimeout(()=>{botT=0;const c=S.G;if(!c||c.round!==r||c.step!=='guess')return;const g=clone(c);g.guess=botGuess(g);finish(g);publish(g)},2200)}
+  if(g1.step==='vote'){g1.pl.forEach((p,i)=>{if(isBot(p)&&g1.votes[i]==null){const others=g1.pl.map((q,j)=>j).filter(j=>j!==i);let t;if(i===g1.liar){const sc=botSus(g1,i);delete sc[i];t=+Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[Math.random()<.5?0:1]||pickR(others)}else if((window.BOTMISS&&Math.random()<BOTMISS()))t=pickR(others);else{const sc=botSus(g1,i);t=+Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0]}W().votes[i]=t}})}
+  if(g1.step==='guess'&&isBot(g1.pl[g1.liar])&&!botT){const r=g1.round;botT=setTimeout(()=>{botT=0;const c=S.G;if(!c||c.round!==r||c.step!=='guess')return;const g=clone(c);g.guess=(window.BOTMISS&&Math.random()<BOTMISS())?g.opts[Math.floor(Math.random()*g.opts.length)]:botGuess(g);finish(g);publish(g)},2200)}
   // absent players: their turn is skipped, their vote is not awaited
   const here=new Set(ms.map(m=>m.pid));
   G0.pl.forEach(p=>{if(isBot(p))here.add(p.id)});
@@ -1537,7 +1599,7 @@ function draw(){
     body=`<div class="lcard"><h2>라이어는 누구일까요?</h2>${hv?`<div class="lres">${hv}</div>`:''}${mi>=0&&!voted?`<div class="lppl">${G.pl.map((p,i)=>i===mi?'':`<button type="button" data-t="${i}" class="${S.pick===i?'sel':''}">${esc(p.nm)}</button>`).join('')}</div><button class="go" id="lVote" ${S.pick==null?'disabled':''}>투표하기</button>`:`<p>${mi<0?'구경하는 중이에요.':'투표했어요! 다른 친구들을 기다려요.'}</p>`}<p class="sm" style="color:var(--soft)">투표 ${n} / ${G.pl.length}</p></div>`}
   else if(G.step==='guess'){
     body=`<div class="lcard"><h2>${esc(jo(G.pl[G.liar].nm,'이','가'))} 라이어로 뽑혔어요!</h2>${mi===G.liar?`<p>${blind?'':'사실 당신이 라이어였어요! '}마지막 기회! 낱말을 맞혀 보세요.</p><div class="lppl">${G.opts.map(w=>`<button type="button" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:'<p>라이어가 낱말을 맞히는 중…</p>'}</div>`}
-  else if(G.step==='result'){const L=G.pl[G.liar],r=G.res;
+  else if(G.step==='result'){const L=G.pl[G.liar],r=G.res;if(window.REC)REC('liar',G.pl.map(p=>p.nm),(!r.caught||r.guessOk)?[L.nm]:G.pl.filter((p,i)=>i!==G.liar).map(p=>p.nm),G.round+':'+G.word);
     const head=r.caught?(r.guessOk?`라이어 ${esc(jo(L.nm,'이','가'))} 낱말을 맞혔어요! 라이어 승리!`:`라이어 ${esc(jo(L.nm,'을','를'))} 잡았어요! 모두 승리!`):`라이어 ${esc(jo(L.nm,'이','가'))} 빠져나갔어요! 라이어 승리!`;
     body=`<div class="lcard"><h2>${head}</h2><p>낱말: <b>${esc(G.word)}</b>${G.cfg.mode==='diff'?` · 라이어 낱말: ${esc(G.alt)}`:''}${r.caught&&G.guess?` · 라이어가 고른 답: ${esc(G.guess)}`:''}</p>
     <div class="lres">${G.count?G.pl.map((p,i)=>`<div>${esc(p.nm)} · 받은 표 ${G.count[i]} · 점수 ${G.sc[i]}</div>`).join(''):''}</div>
@@ -1693,6 +1755,7 @@ function draw(){
       return tileHTML(c,mine||end,`${mine&&!c.o?'mine':''} ${tg||rv?'tg':''} ${sel?'sel':''}`,tg?`data-g="${i},${k}"`:rv?`data-r="${k}"`:'disabled style="opacity:1"')}).join('')}</div></div>`}).join('');
   const logH=`<div class="clog">${G.log.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
   const cur=G.pl[G.cur];let mid='';
+  if(end&&window.REC)REC('code',G.pl.map(p=>p.nm),[G.pl[G.win].nm],G.v);
   if(end)mid=`<h2>${esc(G.pl[G.win].nm)} 승리!</h2>${logH}<button class="go" id="cAgain">대기실로</button>`;
   else if(!ctl)mid=`<h2>${esc(cur.nm)} 차례</h2><p>${G.step==='more'?'더 맞힐지 고르는 중…':G.step==='reveal'?'열 타일을 고르는 중…':'맞힐 타일을 고르는 중…'}</p>${logH}`;
   else{
@@ -1899,6 +1962,7 @@ function draw(){
     if(S.sel.length){const c=check(S.sel);tip=c.ok?`고른 ${S.sel.length}장은 묶음이 돼요! (${c.val}점) 초록 바닥 빈 곳을 누르거나 끌어다 놓아요.`:`고른 타일 ${S.sel.length}장. 바닥 묶음을 누르면 거기에 붙고, 빈 곳을 누르면 새 묶음이 돼요.`}
     else if(!cur.init){const old=new Set(G.table.map(x=>x.slice().sort((a,b)=>a-b).join(',')));const v=W.table.filter(x=>!old.has(x.slice().sort((a,b)=>a-b).join(','))&&check(x).ok).reduce((a,x)=>a+check(x).val,0);tip=`처음 내려놓기: 내 타일로만 ${v} / 30점. 타일을 끌어서 초록 바닥에 놓아 보세요.`}
     else tip='타일을 손가락으로 끌어서 바닥 묶음이나 빈 곳에 놓아요. 눌러서 여러 장 고른 뒤 한꺼번에 옮겨도 돼요.'}
+  if(end&&window.REC)REC('tile',G.pl.map(p=>p.nm),[G.pl[G.win].nm],G.v);
   $('tMsg').textContent=end?`${G.pl[G.win].nm} 승리!`:S.msg||(ctl?tip:`${cur.nm} 차례예요. 바닥이 바뀌는 걸 지켜보세요.`);
   $('tLog').innerHTML=G.log.map(esc).join(' · ');
 }
@@ -2098,6 +2162,7 @@ function botNight(G,i){const me=G.pl[i],al=aliveIdx(G),oth=al.filter(j=>j!==i);
     /* 나를 의심한 사람을 먼저 데려가요 */
     const acc=(G.say||[]).filter(x=>x.tg>=0&&G.pl[x.tg].role==='mafia'&&G.pl[x.i].alive&&G.pl[x.i].role!=='mafia').map(x=>x.i);if(acc.length)return acc[0];
     return pickR(oth.filter(j=>G.pl[j].role!=='mafia'))}
+  if(me.role!=='mafia'&&(window.BOTMISS&&Math.random()<BOTMISS()))return pickR(me.role==='doctor'?al:oth);
   if(me.role==='doctor'){if(claimP.length&&Math.random()<.75)return claimP[0];return Math.random()<.35?i:pickR(oth)}
   if(me.role==='police'){G.checked=G.checked||{};const done=G.checked[i]||[];const c=oth.filter(j=>!done.includes(j));const sc=pubSus(G,i);const cc=c.sort((a,b)=>sc[b]-sc[a]);const t=cc.length?(Math.random()<.7?cc[0]:pickR(cc)):pickR(oth);G.checked[i]=[...done,t];return t}
   return pickR(oth)}
@@ -2109,7 +2174,7 @@ function botTalk(G){const al=aliveIdx(G),says=[],acc={};
     else{const sc=pubSus(G,i);tg=topOf(sc);if(tg<0||sc[tg]<1.2){tg=-1;t='저는 시민이에요. 아직은 잘 모르겠어요. 투표를 잘 지켜볼게요!'}else t=`${G.pl[tg].nm}가 수상한 것 같아요. 지난번 투표를 보면요.`}
     says.push({i,t,tg});}
   G.say=says}
-function botVote(G,i){const me=G.pl[i],al=aliveIdx(G),oth=al.filter(j=>j!==i);const claims=(G.say||[]).filter(x=>x.tg>=0&&G.pl[x.tg].alive&&/마피아예요!/.test(x.t)&&x.tg!==i);
+function botVote(G,i){const me=G.pl[i],al=aliveIdx(G),oth=al.filter(j=>j!==i);if((window.BOTMISS&&Math.random()<BOTMISS()))return pickR(oth);const claims=(G.say||[]).filter(x=>x.tg>=0&&G.pl[x.tg].alive&&/마피아예요!/.test(x.t)&&x.tg!==i);
   if(me.role==='mafia'){const c=claims.filter(x=>G.pl[x.tg].role!=='mafia');if(c.length)return c[0].tg;
     /* 사람들이 이미 의심하는 시민 쪽으로 표를 모아요 */
     const sc=pubSus(G,i);const nm=oth.filter(j=>G.pl[j].role!=='mafia').sort((a,b)=>sc[b]-sc[a]);const mv=Object.entries(G.votes||{}).map(([v,t])=>t).filter(t=>t>=0&&G.pl[t].role!=='mafia');return mv.length?mv[0]:nm[0]}
@@ -2193,13 +2258,21 @@ function draw(){
   if(G.step==='result'||G.step==='end'&&G.exec){
     const X=G.exec;const r=X.i>=0?`${esc(jo(G.pl[X.i].nm,'이','가'))} 투표로 나갔어요.${G.cfg.reveal?` ${esc(G.pl[X.i].nm)}의 역할은 <b>${RN[X.role]}</b>!`:''}`:'표가 똑같이 나뉘어서 아무도 나가지 않았어요.';
     body=`<div class="mbox"><h2>투표 결과</h2><p>${r}</p><div class="mtab">${G.pl.map((p,i)=>G.count&&G.count[i]?`<div>${esc(p.nm)} · ${G.count[i]}표</div>`:'').join('')}</div><div class="mppl">${ppl}</div>${G.step!=='result'?'':amHost()?'<button class="go" id="mNight">밤이 됐어요 🌙</button>':'<p class="sm">처음 들어온 사람이 밤을 시작해요.</p>'}</div>`}
-  if(G.step==='end'){
+  if(G.step==='end'){if(window.REC)REC('mafia',G.pl.map(p=>p.nm),G.pl.filter(p=>(p.role==='mafia')===(G.win==='mafia')).map(p=>p.nm),G.gid||G.v);
     body+=`<div class="mbox"><h2>${G.win==='mafia'?'🕶️ 마피아 승리!':'🎉 시민 승리!'}</h2><div class="mppl">${G.pl.map((p,i)=>`<span class="${p.alive?'':'dead'}">${esc(p.nm)} · ${RN[p.role]}</span>`).join('')}</div><div class="mtab">${G.log.map(t=>`<div class="sm">${esc(t)}</div>`).join('')}</div>${amHost()?'<div class="row"><button class="go" id="mAgainB">한 판 더</button><button class="no" id="mLobbyB">대기실로</button></div>':''}</div>`}
-  $('mGame').innerHTML=card+body;
+  $('mGame').innerHTML=(G.step!=='end'?`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="no" id="mStat">📋 현황판</button><button type="button" class="no" id="mRoles">📖 역할 설명</button></div>`:'')+card+body;
 }
 $('mf').addEventListener('click',e=>{
   const G=S.G;if(!G||G.ph!=='play')return;
   if(e.target.closest('#mRole')){S.show=!S.show;draw();return}
+  if(e.target.closest('#mStat')){const cnt=r=>G.pl.filter(p=>p.role===r).length,al=aliveIdx(G),am=al.filter(i=>G.pl[i].role==='mafia').length;
+    const gone=G.pl.map((p,i)=>p.alive?null:[i,p]).filter(Boolean);const ex=new Set((G.vh||[]).filter(h=>h.x>=0).map(h=>h.x));
+    INFO('📋 현황판',`<table class="rect"><tr><th>역할</th><th>처음</th></tr>${['mafia','police','doctor','citizen'].map(r=>`<tr><td>${RN[r]}</td><td>${cnt(r)}명</td></tr>`).join('')}</table>
+    <p style="margin:10px 0 4px">지금 남은 사람 <b>${al.length}명</b> · 남은 마피아 <b>${am}명</b> · 마피아가 아닌 사람 <b>${al.length-am}명</b></p>
+    <p style="font-size:16px;color:#6b5a3a;margin:0 0 8px">마피아 수가 나머지 사람 수와 같아지면 마피아가 이겨요. 마피아가 아닌 사람이 ${Math.max(0,(al.length-am)-am)}명 더 나가면 마피아 승리예요. 그 전에 마피아 ${am}명을 모두 찾으면 시민 승리!</p>
+    <div>${G.pl.map((p,i)=>`<span style="display:inline-block;margin:3px;padding:3px 10px;border-radius:999px;border:2px solid #c9b98c;${p.alive?'':'background:#eee;text-decoration:line-through;color:#888'}">${esc(p.nm)}${!p.alive?(ex.has(i)&&G.cfg.reveal?' · '+RN[p.role]:ex.has(i)?' · 투표로 나감':' · 밤에 떠남'):''}</span>`).join('')}</div>
+    <p style="font-size:16px;margin:8px 0 0">${G.round}번째 ${G.step==='night'?'밤':'낮'}이에요.</p>`);return}
+  if(e.target.closest('#mRoles')){INFO('📖 역할 설명',['mafia','police','doctor','citizen'].map(r=>`<p><b>${RN[r]}</b> (${G.pl.filter(p=>p.role===r).length}명): ${RD[r]}</p>`).join(''));return}
   const t=e.target.closest('[data-t]');if(t){S.pick=+t.dataset.t;draw();return}
   if(e.target.closest('#mOk')&&S.pick!=null){intent({a:{k:key(G),t:S.pick}});return}
   if(!amHost())return;
@@ -2292,7 +2365,7 @@ function botTalk(G){const say=[],N=i=>G.pl[i].nm;
     else t='저는 마을 사람이에요. 밤에 푹 잤어요.';
     const rr=/저는 (예언자|도둑|말썽쟁이|잠결이|올빼미|마을 사람)/.exec(t);say.push({i,t,acc,r:rr?Object.keys(RN).find(k=>RN[k]===rr[1]):null})});
   G.say=say.sort((a,b)=>a.i-b.i)}
-function botVote(G,i){const n=G.pl.length,ot=[...Array(n).keys()].filter(j=>j!==i);const r=G.start[i],a=G.acts[i]||{},say=G.say||[];
+function botVote(G,i){const n=G.pl.length,ot=[...Array(n).keys()].filter(j=>j!==i);const r=G.start[i],a=G.acts[i]||{},say=G.say||[];if((window.BOTMISS&&Math.random()<BOTMISS()))return pickR(ot);
   /* 자기가 아는 것만 써요: 처음 카드, 밤에 본 것, 로봇들의 말 */
   let mine=r;if(r==='robber'&&a.p>=0)mine=G.start[a.p];
   const knownWolf=new Set(),safe=new Set();
@@ -2408,16 +2481,20 @@ function draw(){
     body=`<div class="wbox"><h2>☀️ 아침이에요!</h2>${(G.say||[]).length?`<div style="display:grid;gap:6px;width:100%;max-width:640px">${G.say.map(x=>`<div style="background:#eef6ff;color:#22201c;border:3px solid var(--line);border-radius:14px;padding:6px 12px;font-size:17px;text-align:left">🤖 ${esc(G.pl[x.i].nm)}: ${esc(x.t)}</div>`).join('')}</div>`:''}<p>위의 내 카드를 눌러 밤에 알게 된 것을 확인하고, 누가 늑대인간인지 이야기해요.</p><p class="sm">늑대인간은 거짓말을 해도 돼요. 카드가 밤사이 바뀌었을 수도 있어요!</p>${mi<0?`<div class="wtab">${G.pl.map((p,i)=>`<div>${esc(p.nm)} · 처음 ${RN[G.start[i]]} → 지금 ${RN[G.fin[i]]}</div>`).join('')}</div>`:''}${amHost()?'<button class="go" id="wVoteGo">이야기 끝, 투표하기</button>':'<p class="sm">이야기가 끝나면 처음 들어온 사람이 투표를 시작해요.</p>'}</div>`}
   else if(G.step==='vote'){const done=mi>=0&&G.votes[mi]!=null,n=Object.keys(G.votes).length;
     body=`<div class="wbox"><h2>🗳️ 누가 늑대인간일까요?</h2>${(G.say||[]).length?`<div style="display:grid;gap:6px;width:100%;max-width:640px">${G.say.map(x=>`<div style="background:#eef6ff;color:#22201c;border:3px solid var(--line);border-radius:14px;padding:6px 12px;font-size:17px;text-align:left">🤖 ${esc(G.pl[x.i].nm)}: ${esc(x.t)}</div>`).join('')}</div>`:''}${mi>=0&&!done?`<div class="wppl">${G.pl.map((p,i)=>i===mi?'':`<button type="button" data-v="${i}" class="${S.sel[0]===i?'sel':''}">${esc(p.nm)}</button>`).join('')}<button type="button" data-v="-1" class="${S.sel[0]===-1?'sel':''}">늑대가 없는 것 같아요</button></div><button class="go" id="wVote" ${S.sel.length?'':'disabled'}>투표하기</button>`:`<p>${mi>=0?'투표했어요! 기다려요.':'구경하는 중이에요.'}</p>`}<p class="sm">투표 ${n} / ${G.pl.length}</p></div>`}
-  else if(end){const R=G.res,mine=mi>=0?G.fin[mi]:null,iWin=mine?((mine==='wolf')===(R.win==='wolf')):null;
+  else if(end){if(window.REC)REC('wolf',G.pl.map(p=>p.nm),G.pl.filter((p,i)=>(G.fin[i]==='wolf')===(G.res.win==='wolf')).map(p=>p.nm),G.gid);const R=G.res,mine=mi>=0?G.fin[mi]:null,iWin=mine?((mine==='wolf')===(R.win==='wolf')):null;
     body=`<div class="wbox"><h2>${R.win==='wolf'?'🐺 늑대 승리!':'🏡 마을 승리!'}</h2>${iWin!=null?`<p>나의 마지막 카드는 <b>${RN[mine]}</b> → ${iWin?'이겼어요! 🎉':'아쉬워요'}</p>`:''}<p>${R.dead.length?`${R.dead.map(i=>esc(G.pl[i].nm)).join(', ')} 나감`:'아무도 나가지 않았어요'}</p>
     <div class="wtab">${G.pl.map((p,i)=>`<div>${esc(p.nm)} · ${R.count[i]}표 · 처음 ${RE[G.start[i]]}${RN[G.start[i]]} → 마지막 ${RE[G.fin[i]]}${RN[G.fin[i]]}${R.dead.includes(i)?' ❌':''}</div>`).join('')}<div class="sm">가운데 카드: ${G.cen.map(r=>RN[r]).join(', ')}</div></div>
     <div class="wtab">${Object.keys(G.info).map(i=>G.info[i].map(t=>`<div class="sm">${esc(G.pl[i].nm)}(${RN[G.start[i]]}): ${esc(t)}</div>`).join('')).join('')}</div>
     ${amHost()?'<div class="row"><button class="go" id="wAgainB">한 판 더</button><button class="no" id="wLobbyB">대기실로</button></div>':''}</div>`}
-  $('wGame').innerHTML=card+body;
+  $('wGame').innerHTML=`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="no" id="wCards">🃏 이번 판 역할 카드</button></div>`+card+body;
 }
 $('ww').addEventListener('click',e=>{
   const G=S.G;if(!G||G.ph!=='play')return;
   if(e.target.closest('#wRole')){S.show=!S.show;draw();return}
+  if(e.target.closest('#wCards')){const all=G.start.concat(G.center0),c={};all.forEach(r=>c[r]=(c[r]||0)+1);const ORD=['wolf','seer','robber','trouble','drunk','owl','villager'];
+    INFO('🃏 이번 판 역할 카드',`<p>카드 <b>${all.length}장</b> = 사람 ${G.pl.length}명 + 가운데 3장. 아래 카드들이 섞여 있어요. 누가 어떤 카드인지는 몰라요!</p>
+    <table class="rect"><tr><th>카드</th><th>장수</th><th>하는 일</th></tr>${ORD.filter(r=>c[r]).map(r=>`<tr><td style="white-space:nowrap">${RE[r]} ${RN[r]}</td><td>${c[r]}장</td><td style="font-size:16px">${RD[r]}</td></tr>`).join('')}</table>
+    <p style="font-size:16px;color:#6b5a3a">밤에는 늑대인간 → 예언자 → 도둑 → 말썽쟁이 → 잠결이 → 올빼미 순서로 일이 일어나요. 그래서 도둑이나 말썽쟁이 때문에 아침에 내 카드가 바뀌어 있을 수 있어요. 가운데 3장에 늑대가 숨어 있을 수도 있어요!</p>`);return}
   const how=e.target.closest('[data-how]');if(how){S.how=how.dataset.how;S.sel=[];draw();return}
   const pc=e.target.closest('[data-p],[data-c]');if(pc){const x=+(pc.dataset.p??pc.dataset.c),max=+pc.dataset.max;S.sel=S.sel.includes(x)?S.sel.filter(y=>y!==x):[...S.sel,x].slice(-max);draw();return}
   if(e.target.closest('#wNoSwap')){intent({a:{k:key(G),v:{p:-1}}});return}
@@ -2573,6 +2650,7 @@ function draw(){
   const isNew=G.last>=0&&S.shown!==G.v;S.shown=G.v;
   $('oPts').innerHTML=[...G.b].map((c,i)=>`<button type="button" class="pt ${can&&c==='.'?'can':''}" data-i="${i}" aria-label="${(i%N)+1},${((i/N)|0)+1}">${c!=='.'?`<i class="${c} ${i===G.last?'last':''} ${win.has(i)?'win':''} ${i===G.last&&isNew?'new':''}"></i>`:''}</button>`).join('');
   const turnP=G.pl[G.turn==='B'?0:1];
+  if(G.win&&G.win.c!=='-'&&window.REC)REC('omok',G.pl.map(p=>p.nm),[G.pl[G.win.c==='B'?0:1].nm],G.mode+':'+G.hist.join('.'));
   $('oMsg').textContent=G.win?(G.win.c==='-'?'무승부예요!':`${G.pl[G.win.c==='B'?0:1].nm} 승리! 🎉`):G.mode==='ai'&&G.turn===G.ai?'컴퓨터가 생각하는 중…':can?`${G.mode==='net'&&turnP.id!==pid?turnP.nm+' 대신 ':''}${G.turn==='B'?'검은':'흰'} 돌 차례예요. 놓을 곳을 눌러요.`:`${turnP.nm} 차례예요.`;
   const lastBy=G.hist.length?(G.b[G.last]==='B'?0:1):-1;
   const canUndo=!G.win&&G.hist.length&&(G.mode!=='net'||G.pl[lastBy].id===pid);
@@ -2649,6 +2727,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 /* ---------- sound (made on the fly, no files) ---------- */
 let ac=null,on=store.get('wb_snd')!=='0';
 const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
+window.AC=ctx;
 function tone(f,d,type,vol,when,slide){const a=ctx();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.008);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,vol,when,hp){const a=ctx();if(!a)return;const t=a.currentTime+(when||0),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=hp||2400;f.Q.value=.8;g.gain.value=vol||.25;s.connect(f).connect(g).connect(a.destination);s.start(t)}
 let lastCard=0;
@@ -2659,7 +2738,7 @@ const SFX=window.SFX=(k)=>{if(!on)return;
   else if(k==='dice'){for(let i=0;i<7;i++){noise(.035,.28,i*.075,1800+Math.random()*1500);tone(900+Math.random()*500,.02,'square',.025,i*.075)}}
   else if(k==='bell'){tone(1568,1.1,'sine',.22);tone(3136,.6,'sine',.07);tone(2350,.8,'sine',.05)}
   else if(k==='step')tone(660+Math.random()*80,.05,'sine',.06);
-  else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.14,i*.12));tone(1047,.7,'triangle',.12,.5)}
+  else if(k==='win'){/* fanfare */[[523,0],[523,.14],[523,.28],[659,.42],[784,.7],[659,.98],[784,1.12]].forEach(([f,w])=>{tone(f,.22,'square',.06,w);tone(f*2,.22,'triangle',.07,w)});[523,659,784,1047].forEach(f=>tone(f,1.3,'triangle',.08,1.3));noise(.5,.18,1.3,4000);tone(1047,1.4,'sine',.1,1.3)}
   else if(k==='good'){tone(784,.12,'triangle',.12);tone(1175,.2,'triangle',.12,.1)}
   else if(k==='bad'){tone(300,.25,'sawtooth',.06,0,180)}
 };
@@ -2697,5 +2776,335 @@ new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(scan)}).observe(docu
 })();
 </script>
 
+
+<!-- ===== 요트 다이스 (요트 다이스식) ===== -->
+<style>
+#yd{max-width:1000px;margin:0 auto;padding:6px 12px 24px;display:grid;gap:12px}
+#yd .ybox{background:var(--cell);border:4px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
+#yd h2{margin:0;font-size:clamp(22px,3.6vw,30px);font-weight:400}
+.ydice{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ydie{width:clamp(64px,13vw,92px);height:clamp(64px,13vw,92px);border-radius:18px;border:3px solid #173049;background:linear-gradient(150deg,#fff,#f1ece0);box-shadow:0 5px 0 #173049,0 10px 18px rgba(0,0,0,.3);padding:6px;position:relative;cursor:pointer}
+.ydie svg{width:100%;height:100%}
+.ydie.keep{background:linear-gradient(150deg,#fff3b0,#ffd54a);transform:translateY(-8px)}
+.ydie.keep::after{content:'찜';position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font-size:15px;color:#7a5a00;font-weight:700}
+.ydie.roll{animation:yroll .5s ease-out}
+.ydie[disabled]{cursor:default;opacity:1}
+@keyframes yroll{0%{transform:rotate(-200deg) scale(.6)}70%{transform:rotate(15deg) scale(1.08)}100%{transform:none}}
+.ysheet{width:100%;overflow:auto}
+.ysheet table{border-collapse:separate;border-spacing:0;width:100%;font-size:17px;background:#fffdf5;color:#22201c;border-radius:14px;overflow:hidden;border:3px solid var(--line)}
+.ysheet th,.ysheet td{padding:5px 6px;border-bottom:1px solid #e4dbc2;text-align:center;white-space:nowrap}
+.ysheet th{background:#f3ead0;font-weight:400;font-size:15px}
+.ysheet td.cat{text-align:left;font-size:16px}
+.ysheet td.cat small{display:block;color:#7a6a4a;font-size:12px;white-space:normal}
+.ysheet td.now{background:#fff8d6}
+.ysheet button.yc{min-height:0;padding:3px 10px;font-size:17px;border-radius:10px;background:#fff;border:2px dashed #b08a2a;color:#8a6400;box-shadow:none}
+.ysheet button.yc.z{color:#b0a890;border-color:#d8cfb5}
+.ysheet tr.sum td{background:#f3ead0;font-weight:700}
+.ylog{font-size:16px;color:var(--soft)}
+.yloc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.yloc input{width:110px;font-size:18px;padding:6px 8px;border-radius:10px;border:2px solid var(--line)}
+</style>
+<div id="yd" hidden>
+  <div class="panel" id="yLobby" hidden>
+    <h2 id="yLobbyTitle">요트 다이스</h2>
+    <div class="who" id="yWho"></div>
+    <div id="yLocal"></div>
+    <div id="yCfg"></div>
+    <ul class="rules">
+      <li>주사위 5개를 굴려 족보를 만들어요. 내 차례에 <b>3번까지</b> 굴릴 수 있어요.</li>
+      <li>굴린 뒤 마음에 드는 주사위를 눌러 <b>찜</b>하면, 다음에 굴릴 때 그대로 남아요.</li>
+      <li>다 굴렸으면 점수판의 빈칸 하나를 골라 점수를 적어요. 칸마다 한 번만! 맞지 않으면 0점으로 지워야 해요.</li>
+      <li><b>하나~여섯</b>: 그 눈의 합. 여섯 칸 합이 63점 이상이면 보너스 35점!</li>
+      <li><b>아무거나</b>: 다섯 개 합. <b>네 개 똑같이</b>: 같은 눈 4개 이상이면 다섯 개 합. <b>셋 둘</b>: 같은 눈 3개 + 2개면 다섯 개 합.</li>
+      <li><b>작은 줄</b>: 이어진 숫자 4개(15점). <b>큰 줄</b>: 이어진 숫자 5개(30점). <b>다섯 쌍둥이</b>: 다섯 개 모두 같으면 50점!</li>
+      <li>12칸을 모두 채우면 끝. 합계가 가장 높은 사람이 우승! 덧셈 연습도 돼요.</li>
+    </ul>
+    <p class="msg" id="yLobbyMsg"></p>
+    <button class="go" id="yStart" type="button">게임 시작</button>
+  </div>
+  <div id="yGame" hidden></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>Math.floor(Math.random()*n);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let pid=store.get('wb_pid');if(!pid){pid=Math.random().toString(36).slice(2,12);store.set('wb_pid',pid)}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const MAX=6;
+const BOTN=['로봇 가온','로봇 나래','로봇 다온','로봇 라온','로봇 마루'];
+const isBot=p=>p.id.startsWith('BOT');
+const CATS=[['c1','하나','1의 합'],['c2','둘','2의 합'],['c3','셋','3의 합'],['c4','넷','4의 합'],['c5','다섯','5의 합'],['c6','여섯','6의 합'],
+ ['ch','아무거나','다섯 개 합'],['fk','네 개 똑같이','같은 눈 4개 → 다섯 개 합'],['fh','셋 둘','같은 눈 3개+2개 → 다섯 개 합'],['ss','작은 줄','이어진 4개 → 15점'],['ls','큰 줄','이어진 5개 → 30점'],['yt','다섯 쌍둥이','모두 같음 → 50점']];
+const UP=['c1','c2','c3','c4','c5','c6'];
+function score(cat,d){const c=[0,0,0,0,0,0,0];d.forEach(x=>c[x]++);const sum=d.reduce((a,b)=>a+b,0),mx=Math.max(...c);
+  if(cat[0]==='c'&&cat.length===2&&/\d/.test(cat[1])){const f=+cat[1];return c[f]*f}
+  if(cat==='ch')return sum;if(cat==='fk')return mx>=4?sum:0;
+  if(cat==='fh')return c.includes(3)&&c.includes(2)||mx===5?sum:0;
+  const has=a=>a.every(x=>c[x]);
+  if(cat==='ss')return has([1,2,3,4])||has([2,3,4,5])||has([3,4,5,6])?15:0;
+  if(cat==='ls')return has([1,2,3,4,5])||has([2,3,4,5,6])?30:0;
+  if(cat==='yt')return mx===5?50:0;return 0}
+const upper=sc=>UP.reduce((a,k)=>a+(sc[k]||0),0);
+const total=sc=>Object.values(sc).reduce((a,b)=>a+b,0)+(upper(sc)>=63?35:0);
+const PIP={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+const dieSVG=v=>`<svg viewBox="0 0 100 100">${(PIP[v]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${v===1?'#d8452b':'#173049'}"/>`).join('')}</svg>`;
+
+/* ---- net (same pattern as other games) ---- */
+const S={on:false,net:null,mine:{},G:null,rm:1,bots:-1,local:false,locN:[],rolled:0};
+function setMine(p){Object.assign(S.mine,p);if(S.net)S.net.presence(JSON.parse(JSON.stringify(p))).catch(()=>{})}
+function list(){const a=[{me:true,pr:S.mine}];if(S.net)for(const p of S.net.peers()){if(p.kind==='agent'||p.sameTab)continue;a.push({me:false,pr:p.presence||{}})}return a}
+function members(){const m=new Map();for(const p of list()){const pr=p.pr;if(typeof pr.pid!=='string'||typeof pr.nm!=='string')continue;const id=pr.pid.slice(0,12);if(!m.has(id))m.set(id,{pid:id,nm:pr.nm.slice(0,6),sp:!!pr.sp,j:+pr.j||0,me:p.me})}return [...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
+const validG=g=>g&&typeof g==='object'&&typeof g.v==='number'&&(g.ph==='lobby'||(Array.isArray(g.pl)&&g.pl.length>=1&&g.pl.length<=MAX&&Array.isArray(g.dice)));
+function bestG(){let b=null;for(const p of list()){const g=p.pr.Y;if(validG(g)&&(!b||g.v>b.v))b=g}return b}
+function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v<S.G.v))setMine({Y:S.G})}
+function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;if(S.net)setMine({Y:G});else store.set('wb_yacht',JSON.stringify(G));draw();botTurn()}
+const amHost=()=>{if(!S.net)return true;const m=members();return m.length&&m[0].me};
+const present=id=>members().some(m=>m.pid===id);
+const canAct=(G,i)=>i>=0&&!isBot(G.pl[i])&&(!S.net||G.pl[i].id===pid||!present(G.pl[i].id));
+window.yachtEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.local=!net;S.G=null;S.mine={};document.querySelector('h1').textContent='요트 다이스';
+  if(net){setMine({pid,nm,sp:sp?1:0,j:Date.now()});net.onPeers(()=>{onState();keep()},()=>{})}
+  else{S.locN=[nm||'나'];try{const g=JSON.parse(store.get('wb_yacht')||'null');if(g&&g.ph==='play'&&g.local)S.G=g}catch(e){}}
+  $('yd').hidden=false;onState()};
+window.yachtLeave=()=>{S.on=false;S.net=null;S.G=null;S.mine={};$('yd').hidden=true;document.querySelector('h1').textContent='모여라 보드게임방'};
+window.yachtAgain=()=>{if(S.G&&S.G.ph!=='lobby'){if(!S.net)store.set('wb_yacht','');publish({ph:'lobby'})}};
+function onState(){if(!S.on)return;if(S.net){const g=bestG();if(g&&(!S.G||g.v>=S.G.v))S.G=g}draw();botTurn()}
+
+/* ---- rules ---- */
+function newGame(pl){return{ph:'play',gid:Math.random().toString(36).slice(2,8),local:!S.net,pl:pl.map(p=>({id:p.pid,nm:p.nm})),sc:pl.map(()=>({})),cur:0,dice:[1,2,3,4,5],keep:[0,0,0,0,0],rolls:0,round:1,last:null,log:['게임 시작!']}}
+function act(a,x){const G=clone(S.G);if(G.ph!=='play')return;
+  if(a==='roll'){if(G.rolls>=3)return;if(Array.isArray(x))G.keep=x;G.dice=G.dice.map((d,i)=>G.rolls&&G.keep[i]?d:1+rnd(6));G.rolls++;G.rid=Math.random()}
+  else if(a==='keep'){if(!G.rolls||G.rolls>=3)return;G.keep[x]=G.keep[x]?0:1}
+  else if(a==='pick'){if(!G.rolls||G.sc[G.cur][x]!=null)return;const p=score(x,G.dice);G.sc[G.cur][x]=p;const nm=CATS.find(c=>c[0]===x)[1];
+    G.last={who:G.cur,cat:x,p};G.log.push(`${G.pl[G.cur].nm}: ${nm} ${p}점`);G.log=G.log.slice(-4);
+    G.cur=(G.cur+1)%G.pl.length;if(G.cur===0)G.round++;G.rolls=0;G.keep=[0,0,0,0,0];
+    if(G.round>12){G.ph='end'}}
+  else return;
+  publish(G)}
+/* ---- computer player: tries every "찜" choice and imagines the next rolls ---- */
+const EV={c1:2,c2:5,c3:8,c4:12,c5:15,c6:18,ch:22,fk:7,fh:9,ss:10,ls:7,yt:4};
+function catVal(sc,cat,d){const s=score(cat,d);let v=s-EV[cat]*.9;if(UP.includes(cat)){const f=+cat[1];v+=s>=3*f?8:s>=2*f?0:-4;const up=upper(sc);if(up<63&&up+s>=63)v+=35}if(cat==='yt'&&s)v+=20;return v}
+function bestCat(sc,d){let b=null,bv=-1e9;for(const [k] of CATS){if(sc[k]!=null)continue;const v=catVal(sc,k,d);if(v>bv){bv=v;b=k}}return[b,bv]}
+function bestKeep(sc,d,left){let best=[0,0,0,0,0],bv=-1e9;
+  for(let m=0;m<32;m++){const kp=[0,1,2,3,4].map(i=>m>>i&1);let tot=0;const N=left>1?40:70;
+    for(let t=0;t<N;t++){let x=d.map((v,i)=>kp[i]?v:1+rnd(6));if(left>1){/* second reroll: keep the most common face */const c=[0,0,0,0,0,0,0];x.forEach(v=>c[v]++);const f=c.indexOf(Math.max(...c));const [,v1]=bestCat(sc,x);const y=x.map(v=>v===f?v:1+rnd(6));const [,v2]=bestCat(sc,y);tot+=Math.max(v1,v2)}else tot+=bestCat(sc,x)[1]}
+    if(tot/N>bv){bv=tot/N;best=kp}}
+  return[best,bv]}
+let botT=0;
+function botTurn(){const G=S.G;if(!G||G.ph!=='play'||!isBot(G.pl[G.cur])||!amHost()||botT)return;const v=G.v;
+  botT=setTimeout(()=>{botT=0;const G=S.G;if(!G||G.v!==v||G.ph!=='play'||!isBot(G.pl[G.cur]))return;const sc=G.sc[G.cur];
+    const miss=window.BOTMISS?BOTMISS():.25;
+    if(!G.rolls){act('roll');return}
+    if(G.rolls<3){const [now]=bestCat(sc,G.dice);const nowV=catVal(sc,now,G.dice);
+      if(Math.random()<miss){if(Math.random()<.5){act('pick',now);return}act('roll');return}
+      const [kp,ev]=bestKeep(sc,G.dice,3-G.rolls);
+      if(nowV>=ev-1){act('pick',now);return}
+      act('roll',kp);return}
+    const [b]=Math.random()<miss?[CATS.map(c=>c[0]).filter(k=>sc[k]==null)[rnd(CATS.filter(c=>sc[c[0]]==null).length)]]:bestCat(sc,G.dice);act('pick',b)},650+Math.random()*450)}
+
+/* ---- view ---- */
+const botsN=n=>S.bots<0?(n>=2?0:1):S.bots;
+function drawLobby(){$('yLobby').hidden=false;$('yGame').hidden=true;
+  const ms=S.net?members():[],pl=ms.filter(m=>!m.sp),host=amHost();
+  const hum=S.net?pl.length:S.locN.length;const bn=Math.min(botsN(hum),MAX-Math.min(hum,MAX));
+  $('yLobbyTitle').textContent='요트 다이스'+(S.net?` · ${S.rm}번 방 · ${Math.min(pl.length,MAX)}명`:' · 이 기기 하나로');
+  $('yWho').innerHTML=S.net?ms.map(m=>`<span style="padding-left:12px">${esc(m.nm)}${m.me?' (나)':''}${m.sp?' · 구경':pl.indexOf(m)>=MAX?' · 자리 없음':''}</span>`).join(''):'';
+  $('yLocal').innerHTML=S.net?'':`<div>이 패드로 함께 할 사람 (돌아가며 해요)</div><div class="yloc">${S.locN.map((n,i)=>`<input data-li="${i}" value="${esc(n)}" maxlength="6">`).join('')}${S.locN.length<4?'<button type="button" class="no" id="yAddL">+ 사람 추가</button>':''}${S.locN.length>1?'<button type="button" class="no" id="yDelL">− 빼기</button>':''}</div>`;
+  $('yCfg').innerHTML=host?`<div>컴퓨터 친구 (사람 ${hum}명 + 컴퓨터 ${bn}명)</div><div class="seg" style="display:flex;justify-content:center">${[-1,0,1,2,3,4].map(v=>`<button type="button" data-bv="${v}" class="${S.bots===v?'sel':''}">${v<0?'알아서':v+'명'}</button>`).join('')}</div>`:'';
+  $('yStart').hidden=!host;$('yStart').disabled=!hum;
+  $('yLobbyMsg').textContent=host?'혼자서도 할 수 있어요. 컴퓨터와 겨뤄 보세요!':'처음 들어온 사람이 시작해요.'}
+$('yLobby').addEventListener('click',e=>{const b=e.target.closest('[data-bv]');if(b){S.bots=+b.dataset.bv;drawLobby();return}
+  if(e.target.closest('#yAddL')){S.locN.push('친구'+(S.locN.length+1));drawLobby();return}
+  if(e.target.closest('#yDelL')){S.locN.pop();drawLobby();return}});
+$('yLobby').addEventListener('input',e=>{const i=e.target.dataset.li;if(i!=null)S.locN[+i]=e.target.value.slice(0,6)});
+$('yStart').addEventListener('click',()=>{let pl;if(S.net)pl=members().filter(m=>!m.sp).slice(0,MAX).map(m=>({pid:m.pid,nm:m.nm}));else pl=S.locN.map((n,i)=>({pid:'L'+i,nm:(n.trim()||'친구'+(i+1)).slice(0,6)}));
+  const bn=Math.min(botsN(pl.length),MAX-pl.length);for(let k=0;k<bn;k++)pl.push({pid:'BOT'+k,nm:BOTN[k]});if(!pl.length)return;publish(newGame(pl))});
+let lastRid=null;
+function draw(){const G=S.G;if(!G||G.ph==='lobby'){drawLobby();return}
+  $('yLobby').hidden=true;$('yGame').hidden=false;const end=G.ph==='end';
+  const cp=G.pl[G.cur],mine=!end&&canAct(G,G.cur),rolled=G.rolls>0;
+  let top='';
+  if(end){const r=G.pl.map((p,i)=>[i,total(G.sc[i])]).sort((a,b)=>b[1]-a[1]);if(window.REC)REC('yacht',G.pl.map(p=>p.nm),[G.pl[r[0][0]].nm],G.gid);
+    top=`<div class="ybox"><h2>${esc(G.pl[r[0][0]].nm)} 우승! 🎲</h2>${r.map(([i,s],k)=>`<p style="margin:0;font-size:19px">${k+1}등 ${esc(G.pl[i].nm)} · ${s}점</p>`).join('')}${amHost()?'<div class="row"><button class="go" id="yAgain">한 판 더</button><button class="no" id="yLob">대기실로</button></div>':''}</div>`}
+  else{const anim=G.rid!==lastRid;lastRid=G.rid;
+    top=`<div class="ybox"><h2>${esc(cp.nm)} 차례 · ${G.round} / 12번째</h2>
+    <div class="ydice">${G.dice.map((d,i)=>`<button type="button" class="ydie ${G.keep[i]&&rolled?'keep':''} ${anim&&rolled&&!G.keep[i]?'roll':''}" data-k="${i}" ${mine&&rolled&&G.rolls<3?'':'disabled'} aria-label="주사위 ${d}">${rolled?dieSVG(d):'<svg viewBox="0 0 100 100"><text x="50" y="62" text-anchor="middle" font-size="40" fill="#b9ad90">?</text></svg>'}</button>`).join('')}</div>
+    <p style="margin:6px 0 0">${!rolled?(mine?'주사위를 굴려요!':isBot(cp)?'🤖 로봇이 생각하는 중…':`${esc(cp.nm)}이(가) 굴리기를 기다려요.`):G.rolls<3?(mine?`남길 주사위를 눌러 찜하고 다시 굴리거나, 아래 점수판에서 칸을 골라요. (남은 굴리기 ${3-G.rolls}번)`:'친구가 고르는 중…'):(mine?'이제 점수판에서 칸을 하나 골라요!':'친구가 칸을 고르는 중…')}</p>
+    ${mine?`<button class="go" data-a="roll" id="yRoll" ${G.rolls>=3?'disabled':''}>🎲 ${G.rolls?'다시 굴리기':'굴리기'} (${G.rolls}/3)</button>`:''}
+    ${G.last?`<p class="ylog">방금: ${esc(G.pl[G.last.who].nm)} → ${CATS.find(c=>c[0]===G.last.cat)[1]} ${G.last.p}점</p>`:''}</div>`}
+  const head=`<tr><th>칸</th>${G.pl.map((p,i)=>`<th>${esc(p.nm)}${!S.local&&p.id===pid?' (나)':''}</th>`).join('')}</tr>`;
+  const row=([k,n,d])=>`<tr><td class="cat">${n}<small>${d}</small></td>${G.pl.map((p,i)=>{const v=G.sc[i][k];const now=i===G.cur&&!end;
+      if(v!=null)return`<td class="${now?'now':''}">${v}</td>`;
+      if(now&&rolled&&mine){const s=score(k,G.dice);return`<td class="now"><button type="button" class="yc ${s?'':'z'}" data-c="${k}">${s}</button></td>`}
+      return`<td class="${now?'now':''}"></td>`}).join('')}</tr>`;
+  const sheet=`<div class="ysheet"><table>${head}${CATS.slice(0,6).map(row).join('')}
+    <tr class="sum"><td class="cat">보너스 <small>위 6칸 63점 이상 → 35</small></td>${G.sc.map(sc=>`<td>${upper(sc)}/63${upper(sc)>=63?' ✔35':''}</td>`).join('')}</tr>
+    ${CATS.slice(6).map(row).join('')}<tr class="sum"><td class="cat">합계</td>${G.sc.map(sc=>`<td>${total(sc)}</td>`).join('')}</tr></table></div>`;
+  $('yGame').innerHTML=top+sheet;
+  if(rolled&&!end&&G.rid&&window.SFX&&draw._r!==G.rid){draw._r=G.rid;SFX('dice')}}
+$('yd').addEventListener('click',e=>{const G=S.G;if(!G||G.ph==='lobby')return;
+  if(e.target.closest('#yAgain')){const pl=G.pl.map(p=>({pid:p.id,nm:p.nm}));if(S.net){const ms=members().filter(m=>!m.sp).slice(0,MAX).map(m=>({pid:m.pid,nm:m.nm}));publish(newGame(ms.concat(G.pl.filter(isBot).map(p=>({pid:p.id,nm:p.nm}))).slice(0,MAX)))}else publish(newGame(pl));return}
+  if(e.target.closest('#yLob')){window.yachtAgain();return}
+  if(G.ph!=='play'||!canAct(G,G.cur))return;
+  if(e.target.closest('#yRoll')){act('roll');return}
+  const k=e.target.closest('[data-k]');if(k&&!k.disabled){act('keep',+k.dataset.k);return}
+  const c=e.target.closest('[data-c]');if(c){act('pick',c.dataset.c);return}});
+}
+</script>
+
+<!-- ===== upgrade: picture guide, turn glow, bot level, class records, music, big text ===== -->
+<style>
+#gdBox,#recBox{position:fixed;inset:0;z-index:80;background:rgba(20,10,0,.55);display:grid;place-items:center;padding:12px}
+#gdBox[hidden],#recBox[hidden]{display:none}
+.gdc{background:#fffbe9;color:#22201c;border:5px solid #3a2a10;border-radius:24px;max-width:620px;width:100%;padding:18px 18px 14px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.gdc h2{margin:0;font-size:clamp(22px,4vw,30px);font-weight:400}
+.gdpic{font-size:clamp(58px,13vw,96px);line-height:1.1;min-height:1.2em;letter-spacing:4px}
+.gdt{font-size:clamp(19px,3.4vw,24px);line-height:1.45;min-height:3em}
+.gddots{display:flex;gap:6px}.gddots i{width:11px;height:11px;border-radius:50%;background:#d9cba3}.gddots i.on{background:#3a2a10}
+.gdrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gdrow button{font-size:18px;padding:10px 18px}
+@keyframes wbGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,207,51,.0),0 4px 0 var(--line)}50%{box-shadow:0 0 0 7px rgba(255,207,51,.75),0 4px 0 var(--line)}}
+body.glow #sb .go:not(:disabled),body.glow #ft .go:not(:disabled),body.glow #zz .go:not(:disabled),body.glow #kg .go:not(:disabled),body.glow #lr .go:not(:disabled),body.glow #cd .go:not(:disabled),body.glow #tl .go:not(:disabled),body.glow #mf .go:not(:disabled),body.glow #ww .go:not(:disabled),body.glow #game .go:not(:disabled),body.glow .bell:not(:disabled){animation:wbGlow 1.6s ease-in-out infinite}
+.lvpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.lvpick button{font-size:17px;padding:6px 14px}
+.lvpick button.sel{background:#ffcf33!important}
+.recc{background:#fffbe9;color:#22201c;border:5px solid #3a2a10;border-radius:24px;max-width:760px;width:100%;max-height:88dvh;overflow:auto;padding:16px;display:grid;gap:10px}
+.recc h2{margin:0;font-size:28px;font-weight:400;text-align:center}
+.rectabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.rectabs button{font-size:17px;padding:6px 14px}.rectabs button.sel{background:#ffcf33!important}
+.rect{width:100%;border-collapse:collapse;font-size:19px}
+.rect td,.rect th{padding:6px 8px;border-bottom:1px dashed #c9b98c;text-align:left}
+.rect th{font-weight:400;color:#6b5a3a;font-size:15px}
+.mvp{display:grid;justify-items:center;gap:4px;padding:10px;background:linear-gradient(#fff3b0,#ffe27a);border:3px solid #3a2a10;border-radius:18px}
+.mvp b{font-size:40px;font-weight:400}
+.hof{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.hof div{background:#fff;border:2px solid #c9b98c;border-radius:14px;padding:8px 10px;font-size:16px}
+.hof h3{margin:0 0 4px;font-size:17px;font-weight:700}
+body.big{zoom:1.15}
+.confetti{z-index:70}
+</style>
+<div id="gdBox" hidden><div class="gdc"><h2 id="gdTitle"></h2><div class="gdpic" id="gdPic"></div><div class="gdt" id="gdTxt"></div><div class="gddots" id="gdDots"></div>
+  <div class="gdrow"><button type="button" class="no" id="gdPrev">◀ 앞으로</button><button type="button" class="go" id="gdNext">다음 ▶</button></div>
+  <label style="font-size:15px;color:#6b5a3a"><input type="checkbox" id="gdOff"> 이 게임 설명은 다음부터 저절로 안 띄우기</label></div></div>
+<div id="recBox" hidden><div class="recc"><h2>🏆 우리 반 기록판</h2>
+  <div class="rectabs" id="recTabs"><button type="button" data-t="mvp" class="sel">오늘의 MVP</button><button type="button" data-t="all">누적 점수판</button><button type="button" data-t="hof">게임별 명예의 전당</button></div>
+  <div id="recBody"></div>
+  <p style="font-size:14px;color:#6b5a3a;margin:0;text-align:center">이긴 사람 3점, 함께 한 사람 1점. 이 기기에서 본 게임만 적혀요. (선생님 기기를 구경으로 들어가 두면 반 전체가 모여요) 로봇은 빼고 적어요.</p>
+  <div class="gdrow"><button type="button" class="no" id="recClear">기록 모두 지우기</button><button type="button" class="go" id="recClose">닫기</button></div></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const GN={yacht:'요트 다이스',travel:'지구 한 바퀴 여행',snow:'눈싸움 대작전',fruit:'다섯이면 땡!',sleep:'잠꾸러기 동물 깨우기',king:'꼴찌에서 왕까지',liar:'라이어 찾기',code:'숫자 암호 풀기',tile:'숫자 타일 맞추기',omok:'오목',mafia:'마피아 게임',wolf:'하룻밤 늑대 마을'};
+const ROOT={yacht:'yd',snow:'sb',fruit:'ft',sleep:'zz',king:'kg',liar:'lr',code:'cd',tile:'tl',omok:'om',mafia:'mf',wolf:'ww'};
+function curGame(){for(const g in ROOT){const e=$(ROOT[g]);if(e&&!e.hidden)return g}const gm=$('game');if(gm&&!gm.hidden)return 'travel';return null}
+window.CURGAME=curGame;
+
+/* ---------- 3. picture guide ---------- */
+const GD={
+ travel:[['🎲🎲','주사위 두 개를 굴려서 그만큼 앞으로 가요. 같은 숫자가 나오면 한 번 더!'],['🏙️💰','처음 도착한 도시는 살 수 있어요. 친구가 내 도시에 오면 통행료를 받아요.'],['🏠🏢🏨','내 도시에 다시 오면 별장·빌딩·호텔을 지어 통행료를 올려요.'],['✈️⏳','공항에 걸리면 잠깐 쉬어요. 시간이 끝나면 재산이 가장 많은 사람이 우승!']],
+ snow:[['🤫🃏','몰래 역할을 받아요. 대장만 모두에게 보여요. 내 역할의 목표를 기억해요.'],['❄️👉','내 차례에 카드 2장을 뽑고, 눈뭉치를 손이 닿는 친구에게 던져요.'],['🙅‍♂️💨','눈뭉치를 맞을 때 "휙 피하기"가 있으면 피할 수 있어요.'],['☕🏆','핫초코로 회복해요. 우리 팀 목표를 먼저 이루면 승리!']],
+ fruit:[['🍓🍌','차례대로 내 카드를 한 장씩 뒤집어요.'],['5️⃣🔔','바닥에 보이는 같은 과일이 딱 5개가 되면 종을 빨리 눌러요!'],['😅','5개가 아닌데 누르면 친구들에게 카드를 나눠 줘요.'],['🃏🏆','카드를 다 잃으면 탈락, 마지막까지 남으면 승리!']],
+ sleep:[['😴🐻','가운데 잠든 동물 카드가 엎어져 있어요.'],['👑','"깨우기" 카드로 동물을 깨워 내 앞으로 데려와요.'],['➕','숫자 카드는 덧셈식을 만들어 한꺼번에 버리고 새로 뽑을 수 있어요.'],['🐾🏆','동물 점수나 마릿수를 먼저 채우면 승리!']],
+ king:[['🦁','1번 사자 왕이 가장 세고, 12번 생쥐 막내가 가장 약해요. 별은 아무 숫자나 돼요.'],['🃏🃏','처음 내는 사람이 같은 숫자 몇 장을 내요.'],['⬇️','다음 사람은 같은 장수로 더 작은 숫자를 내거나 패스해요.'],['👑','카드를 먼저 다 털수록 높은 자리! 다음 판엔 왕과 농부가 카드를 바꿔요.']],
+ liar:[['🤫📝','모두 같은 낱말을 받는데, 라이어 한 명만 몰라요.'],['🗣️','차례대로 낱말을 한 마디로 설명해요. 너무 쉽게 말하면 라이어가 알아채요!'],['🗳️','라이어 같은 사람에게 투표해요.'],['🎯','라이어가 잡혀도 낱말을 맞히면 라이어 승리!']],
+ code:[['🔢⬛⬜','숫자 타일을 작은 수부터 줄 세워 앞에 둬요. 친구 것은 뒤집혀 있어요.'],['🤔','친구 타일 하나를 골라 숫자를 맞혀요.'],['✅','맞히면 그 타일이 열리고 또 맞힐 수 있어요. 틀리면 내 타일 하나가 열려요.'],['🏆','친구 타일을 모두 열면 승리!']],
+ tile:[['🟥🟦','같은 숫자 다른 색 3개 이상, 또는 같은 색 이어지는 숫자 3개 이상이 한 묶음이에요.'],['3️⃣0️⃣','처음 내려놓을 때는 숫자 합이 30 이상이어야 해요.'],['🧩','바닥 묶음을 바꿔서 내 타일을 끼워 넣어도 돼요. 끌어다 놓으면 돼요.'],['🏆','타일을 먼저 다 내려놓으면 승리!']],
+ omok:[['⚫⚪','검은 돌과 흰 돌이 번갈아 하나씩 놓아요.'],['➖⬛⬛⬛⬛⬛','가로·세로·대각선으로 5개를 먼저 이으면 승리!'],['🛡️','친구가 4개를 이으려고 하면 꼭 막아요.']],
+ mafia:[['🌙🤫','밤에 모두 눈을 감아요. 마피아·경찰·의사는 패드로 몰래 골라요.'],['☀️🗣️','아침에 무슨 일이 있었는지 듣고, 누가 마피아일지 이야기해요.'],['🗳️','투표해서 한 명을 내보내요. 📝 추리 메모로 생각을 적어 둬요.'],['🏆','마피아를 다 찾으면 시민 승리, 마피아가 많아지면 마피아 승리!']],
+ yacht:[['🎲🎲🎲🎲🎲','주사위 5개를 굴려요. 내 차례에 3번까지 굴릴 수 있어요.'],['👆⭐','남기고 싶은 주사위를 누르면 찜! 찜한 주사위는 다시 굴려도 그대로예요.'],['📋','다 굴렸으면 점수판 빈칸을 하나 골라 점수를 적어요. 칸마다 한 번만!'],['🏆','12칸을 다 채우면 끝. 합계가 가장 높은 사람이 우승!']],
+ wolf:[['🃏🌙','역할 카드를 몰래 받아요. 밤은 딱 한 번!'],['🔮🦝🃏','밤에 역할대로 몰래 보거나 바꿔요. 아침엔 내 카드가 바뀌어 있을 수도!'],['🗣️📝','아침에 이야기하고 추리 메모에 가운데 카드도 적어 봐요.'],['🗳️🐺','한 번 투표해서 늑대인간을 내보내면 마을 승리!']]
+};
+let gd=null,gi=0;
+function gdDraw(){const s=GD[gd];$('gdTitle').textContent=GN[gd]+' 이렇게 해요';$('gdPic').textContent=s[gi][0];$('gdTxt').textContent=s[gi][1];
+  $('gdDots').innerHTML=s.map((_,k)=>`<i class="${k===gi?'on':''}"></i>`).join('');$('gdPrev').disabled=gi===0;$('gdNext').textContent=gi===s.length-1?'시작! ✔':'다음 ▶';
+  $('gdOff').checked=store.get('wb_gd_'+gd)==='off'}
+window.GUIDE=g=>{if(!GD[g])return;gd=g;gi=0;gdDraw();$('gdBox').hidden=false};
+$('gdPrev').addEventListener('click',()=>{if(gi>0){gi--;gdDraw()}});
+$('gdNext').addEventListener('click',()=>{if(gi<GD[gd].length-1){gi++;gdDraw()}else{$('gdBox').hidden=true;store.set('wb_gd_'+gd,$('gdOff').checked?'off':'seen')}});
+$('gdOff').addEventListener('change',()=>store.set('wb_gd_'+gd,$('gdOff').checked?'off':'seen'));
+/* button in the rules box + auto show the first time */
+const rb=$('rulesBody');if(rb){const b=document.createElement('button');b.type='button';b.className='go';b.textContent='🖼️ 그림으로 보기';b.style.marginBottom='8px';b.addEventListener('click',()=>{$('rulesBox').hidden=true;const g=curGame();if(g)GUIDE(g)});rb.parentNode.insertBefore(b,rb)}
+let lastG=null;
+setInterval(()=>{const g=curGame();if(g!==lastG){lastG=g;if(g&&GD[g]&&!store.get('wb_gd_'+g))setTimeout(()=>{if(curGame()===g)GUIDE(g)},400)}
+  /* turn glow: only when a game is on screen */
+  document.body.classList.toggle('glow',!!g&&store.get('wb_glow')!=='0');
+  musicTick(g)},700);
+
+/* ---------- 4. computer level (the host pad's choice is used) ---------- */
+let lv=+(store.get('wb_lv')||2);
+window.BOTLV=()=>lv;
+/* chance that a robot makes a plain, random move instead of thinking */
+window.BOTMISS=()=>({1:.6,2:.25,3:0})[lv];
+function lvHTML(){return `<span>🤖 컴퓨터 친구 실력</span>${[[1,'쉬움'],[2,'보통'],[3,'어려움']].map(([v,t])=>`<button type="button" data-lv="${v}" class="${lv===v?'sel':''}">${t}</button>`).join('')}`}
+function addLv(){for(const id of ['sbLobby','kLobby','lLobby','mLobby','wLobby','yLobby']){const p=$(id);if(!p||p.querySelector('.lvpick'))continue;const d=document.createElement('div');d.className='lvpick';d.innerHTML=lvHTML();const st=p.querySelector('button.go');p.insertBefore(d,st)}}
+addLv();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;lv=+b.dataset.lv;store.set('wb_lv',String(lv));document.querySelectorAll('.lvpick').forEach(x=>x.innerHTML=lvHTML())});
+
+/* ---------- 5. class records ---------- */
+const isBotNm=n=>/^로봇 /.test(n)||n==='컴퓨터';
+const loadR=()=>{try{return JSON.parse(store.get('wb_rec')||'[]')}catch(e){return[]}};
+window.REC=(g,players,winners,key)=>{const k=g+'|'+key;if(store.get('wb_rec_last_'+g)===k)return;store.set('wb_rec_last_'+g,k);
+  const R=loadR();const t=Date.now();const ws=new Set(winners);
+  for(const n of new Set(players)){if(!n||isBotNm(n))continue;R.push({g,n,w:ws.has(n)?1:0,t})}
+  store.set('wb_rec',JSON.stringify(R.slice(-3000)))};
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+let tab='mvp';
+function agg(R){const m=new Map();for(const r of R){const x=m.get(r.n)||{n:r.n,p:0,w:0,s:0};x.p++;x.w+=r.w;x.s+=r.w?3:1;m.set(r.n,x)}return[...m.values()].sort((a,b)=>b.s-a.s||b.w-a.w)}
+function recDraw(){const R=loadR();let h='';
+  if(tab==='mvp'){const T=R.filter(r=>day(r.t)===day(Date.now()));const a=agg(T);
+    h=a.length?`<div class="mvp"><span>오늘의 MVP</span><b>🌟 ${esc(a[0].n)}</b><span>${a[0].w}번 이기고 ${a[0].p}판 함께 했어요 · ${a[0].s}점</span></div><table class="rect"><tr><th>순위</th><th>이름</th><th>점수</th><th>이긴 판 / 한 판</th></tr>${a.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${x.s}</td><td>${x.w} / ${x.p}</td></tr>`).join('')}</table>`:'<p style="text-align:center">오늘은 아직 기록이 없어요. 게임을 끝까지 하면 여기에 적혀요!</p>'}
+  else if(tab==='all'){const a=agg(R);h=a.length?`<table class="rect"><tr><th>순위</th><th>이름</th><th>누적 점수</th><th>이긴 판 / 한 판</th></tr>${a.map((x,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(x.n)}</td><td>${x.s}</td><td>${x.w} / ${x.p}</td></tr>`).join('')}</table>`:'<p style="text-align:center">아직 기록이 없어요.</p>'}
+  else{h=`<div class="hof">${Object.keys(GN).map(g=>{const a=agg(R.filter(r=>r.g===g)).sort((p,q)=>q.w-p.w||q.p-p.p).filter(x=>x.w>0).slice(0,3);return`<div><h3>${GN[g]}</h3>${a.length?a.map((x,i)=>`${['🥇','🥈','🥉'][i]} ${esc(x.n)} · ${x.w}승`).join('<br>'):'<span style="color:#9a8a6a">아직 없어요</span>'}</div>`}).join('')}</div>`}
+  $('recBody').innerHTML=h;[...$('recTabs').children].forEach(b=>b.classList.toggle('sel',b.dataset.t===tab))}
+$('recTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;recDraw()}});
+$('recClose').addEventListener('click',()=>{$('recBox').hidden=true});
+$('recBox').addEventListener('click',e=>{if(e.target===$('recBox'))$('recBox').hidden=true});
+let clrT=0;$('recClear').addEventListener('click',()=>{if(Date.now()-clrT>4000){clrT=Date.now();$('recClear').textContent='정말 지울까요? 한 번 더 눌러요';setTimeout(()=>$('recClear').textContent='기록 모두 지우기',4000);return}store.set('wb_rec','[]');$('recClear').textContent='기록 모두 지우기';recDraw()});
+
+/* ---------- 6. music + big text, header buttons ---------- */
+const tags=document.querySelector('header .tags');
+const mk=(id,txt,lab)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=txt;b.setAttribute('aria-label',lab);tags.insertBefore(b,tags.firstChild);return b};
+const recB=mk('recBtn','🏆','우리 반 기록판');recB.addEventListener('click',()=>{recDraw();$('recBox').hidden=false});
+let big=store.get('wb_big')==='1';document.body.classList.toggle('big',big);
+const bigB=mk('bigBtn','가','글씨 크게');const pBig=()=>{bigB.textContent=big?'가 크게✔':'가 크게';bigB.style.fontWeight=big?'700':'400'};pBig();
+bigB.addEventListener('click',()=>{big=!big;store.set('wb_big',big?'1':'0');document.body.classList.toggle('big',big);pBig()});
+let mus=store.get('wb_mus')==='1';
+const musB=mk('musBtn','🎵','배경음악 켜고 끄기');const pMus=()=>{musB.textContent=mus?'🎵':'🎵✕';musB.style.opacity=mus?'1':'.6'};pMus();
+musB.addEventListener('click',()=>{mus=!mus;store.set('wb_mus',mus?'1':'0');pMus();if(!mus)stopMusic()});
+/* tiny generative tunes, one mood per game, very quiet */
+const MOOD={
+ travel:{bpm:112,sc:[0,2,4,7,9],root:60,wave:'triangle',prog:[0,5,3,4]},
+ snow:{bpm:120,sc:[0,2,4,7,9],root:67,wave:'sine',prog:[0,3,4,0],bell:1},
+ fruit:{bpm:138,sc:[0,2,4,5,7,9,11],root:65,wave:'square',prog:[0,4,5,3]},
+ sleep:{bpm:76,sc:[0,2,4,7,9],root:62,wave:'sine',prog:[0,5,3,4],bell:1},
+ king:{bpm:96,sc:[0,2,4,5,7,9,11],root:62,wave:'triangle',prog:[0,4,5,4]},
+ liar:{bpm:100,sc:[0,2,3,5,7,8,10],root:62,wave:'triangle',prog:[0,5,3,4]},
+ code:{bpm:104,sc:[0,2,3,5,7,8,10],root:57,wave:'sine',prog:[0,3,4,0]},
+ tile:{bpm:108,sc:[0,2,4,7,9],root:64,wave:'triangle',prog:[0,3,5,4]},
+ omok:{bpm:70,sc:[0,2,5,7,9],root:57,wave:'sine',prog:[0,3,0,4]},
+ mafia:{bpm:84,sc:[0,2,3,5,7,8,10],root:50,wave:'sine',prog:[0,5,3,4],low:1},
+ wolf:{bpm:78,sc:[0,1,3,5,7,8,10],root:52,wave:'sine',prog:[0,1,0,5],low:1}};
+let mg=null,mtimer=0,step=0,mgain=null;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function note(a,f,t,d,type,vol){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(mgain);o.start(t);o.stop(t+d+.05)}
+function stopMusic(){clearInterval(mtimer);mtimer=0;mg=null;if(mgain){try{mgain.disconnect()}catch(e){}mgain=null}}
+function startMusic(g){const a=window.AC&&window.AC();if(!a)return;stopMusic();mg=g;const M=MOOD[g];mgain=a.createGain();mgain.gain.value=.05;mgain.connect(a.destination);step=0;
+  const beat=60/M.bpm/2;let next=a.currentTime+.1;
+  mtimer=setInterval(()=>{if(!mgain)return;while(next<a.currentTime+.3){const bar=Math.floor(step/8)%M.prog.length,deg=M.prog[bar],pos=step%8;
+      const chord=[0,2,4].map(k=>M.sc[(deg+k)%M.sc.length]+12*Math.floor((deg+k)/M.sc.length));
+      if(pos===0)note(a,hz(M.root-12+chord[0]),next,beat*7,'sine',M.low?.5:.35);
+      if(pos===4&&!M.low)note(a,hz(M.root-12+chord[2]),next,beat*3,'sine',.22);
+      const pat=M.low?[0,-1,-1,2,-1,-1,1,-1]:[0,2,1,2,0,2,1,-1];const k=pat[pos];
+      if(k>=0&&(Math.random()<.85))note(a,hz(M.root+chord[k]+(M.bell&&pos===0?12:0)),next,beat*(M.bell?2.4:1.4),M.wave,M.wave==='square'?.07:.16);
+      step++;next+=beat}},120)}
+function musicTick(g){if(!mus){if(mg)stopMusic();return}if(g&&MOOD[g]){if(mg!==g)startMusic(g)}else if(mg)stopMusic()}
+/* info popup used by games (role guide, status board) */
+window.INFO=(title,html)=>{let b=$('infoBox');if(!b){b=document.createElement('div');b.id='infoBox';b.style.cssText='position:fixed;inset:0;z-index:79;background:rgba(20,10,0,.55);display:grid;place-items:center;padding:12px';b.innerHTML='<div class="recc"><h2 id="infoT"></h2><div id="infoB" style="font-size:18px;line-height:1.5"></div><div class="gdrow"><button type="button" class="go" id="infoX">닫기</button></div></div>';document.body.appendChild(b);b.addEventListener('click',e=>{if(e.target===b||e.target.id==='infoX')b.hidden=true})}
+  $('infoT').textContent=title;$('infoB').innerHTML=html;b.hidden=false};
+}
+</script>
 </body>
 </html>
