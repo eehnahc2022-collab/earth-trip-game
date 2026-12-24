@@ -2340,6 +2340,9 @@ $('mf').addEventListener('click',e=>{
 @keyframes wpul{50%{transform:scale(1.08)}}
 .wcall{display:flex;gap:12px;align-items:center;background:#fff8e6;color:#22201c;border:3px solid var(--line);border-radius:16px;padding:10px 16px;max-width:640px;text-align:left;font-size:18px;line-height:1.45}
 .wcall .wce{font-size:46px}
+.wpeek{display:grid;gap:8px;justify-items:center;background:#fffbe8;color:#22201c;border:4px solid #ffcf33;border-radius:18px;padding:14px 18px;max-width:640px;box-shadow:0 0 0 6px rgba(255,207,51,.25)}
+.wpeek b{font-size:24px;line-height:1.35}
+.wpeek .sm{color:#6b5a3a!important}
 .wppl button{min-height:56px;font-size:19px}
 .wppl button.sel{background:#ffcf33!important}
 .wppl span{background:var(--mid);color:var(--ink);border:3px solid var(--line);border-radius:999px;padding:4px 14px;font-size:17px}
@@ -2460,12 +2463,15 @@ function validAct(G,i,a){const r=G.start[i],n=G.pl.length,P=x=>Number.isInteger(
 setInterval(()=>{document.querySelectorAll('.dtimer').forEach(e=>{const r=Math.max(0,Math.ceil((+e.dataset.end-Date.now())/1000));e.querySelector('b').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');e.classList.toggle('low',r<=15)})},250);
 const NORD=['wolf','seer','robber','trouble','drunk','owl'];
 const NDO={wolf:'늑대인간끼리 서로 확인해요. 혼자라면 가운데 카드 1장을 봐요.',seer:'친구 1명의 카드나 가운데 카드 2장을 몰래 봐요.',robber:'친구 1명과 카드를 바꾸고 새 카드를 봐요.',trouble:'다른 두 친구의 카드를 보지 않고 서로 바꿔요.',drunk:'내 카드를 가운데 카드 1장과 보지 않고 바꿔요.',owl:'밤이 끝나기 전에 내 카드를 다시 확인해요.'};
+const PEEK=new Set(['wolf','seer','robber','owl']);
+function addPeek(G,i,bot){if(!PEEK.has(G.start[i]))return;const x=JSON.parse(JSON.stringify(G));x.nord=null;G.pl.forEach((p,j)=>{if(x.acts[j]==null)x.acts[j]={}});resolve(x);(G.peek=G.peek||{})[i]=x.info[i]||[];(G.pt=G.pt||{})[i]=Date.now();if(bot)(G.seen=G.seen||{})[i]=1}
 const curR=G=>G.nord&&G.ni>=0?G.nord[G.ni]:null;
 function nightStep(G,here){ // returns true if G changed
   if(!G.nord)return false;const now=Date.now(),el=now-G.nt;
   if(G.ni<0){if(el>=8000){G.ni=0;G.nt=now;G.nmin=8000+rnd(4000);return true}return false}
   const r=G.nord[G.ni],act=G.pl.map((p,i)=>i).filter(i=>G.start[i]===r&&here.has(G.pl[i].id));
   if(el<G.nmin||!act.every(i=>G.acts[i]!=null))return false;
+  if(!act.every(i=>!PEEK.has(r)||(G.seen&&G.seen[i])||now-((G.pt||{})[i]||0)>40000))return false;
   G.ni++;G.nt=now;G.nmin=8000+rnd(4000);
   if(G.ni>=G.nord.length){G.pl.forEach((p,i)=>{if(G.acts[i]==null)G.acts[i]={}});resolve(G)}
   return true}
@@ -2492,9 +2498,10 @@ function host(){
   if(!amHost()||!S.G||S.G.ph!=='play')return;const G0=S.G;if(G0.step!=='night'&&G0.step!=='vote')return;
   let G=null;const W=()=>G||(G=clone(G0));const ms=members(),here=new Set(ms.map(m=>m.pid)),k=key(G0),box=G0.step==='night'?'acts':'votes';
   const cr=curR(G0),nOK=i=>!G0.nord||(G0.start[i]===cr);
-  G0.pl.forEach((p,i)=>{if(isBot(p)&&G0[box][i]==null){if(box==='acts'){if(!nOK(i)||(G0.nord&&Date.now()-G0.nt<3000+rnd(2500)))return}const x=W();x[box][i]=box==='acts'?botAct(x,i):botVote(x,i)}});
+  G0.pl.forEach((p,i)=>{if(isBot(p)&&G0[box][i]==null){if(box==='acts'){if(!nOK(i)||(G0.nord&&Date.now()-G0.nt<3000+rnd(2500)))return}const x=W();x[box][i]=box==='acts'?botAct(x,i):botVote(x,i);if(box==='acts'&&x.nord)addPeek(x,i,1)}});
+  if(box==='acts'&&G0.nord)for(const m of ms){const li=m.pr.wi;if(!li||li.sn!==G0.gid+':'+G0.ni)continue;const i=G0.pl.findIndex(p=>p.id===m.pid);if(i<0||(G0.seen&&G0.seen[i])||(G&&G.seen&&G.seen[i]))continue;if(G0.start[i]!==curR(G0))continue;const x=W();(x.seen=x.seen||{})[i]=1}
   for(const m of ms){const li=m.pr.wi;if(!li||!li.a||li.a.k!==k)continue;const i=G0.pl.findIndex(p=>p.id===m.pid);if(i<0)continue;if(G0[box][i]!=null||(G&&G[box][i]!=null))continue;
-    if(box==='acts'){if(nOK(i)&&validAct(G0,i,li.a.v))W().acts[i]=li.a.v}else{const t=li.a.v;if(Number.isInteger(t)&&t>=-1&&t<G0.pl.length&&t!==i)W().votes[i]=t}}
+    if(box==='acts'){if(nOK(i)&&validAct(G0,i,li.a.v)){const x=W();x.acts[i]=li.a.v;if(x.nord)addPeek(x,i)}}else{const t=li.a.v;if(Number.isInteger(t)&&t>=-1&&t<G0.pl.length&&t!==i)W().votes[i]=t}}
   const g=G||G0;if(box==='acts'&&g.nord){const t=clone(g);if(nightStep(t,here))G=t}
   else if(g.pl.every((p,i)=>!here.has(p.id)||g[box][i]!=null)){const x=W();if(box==='acts')resolve(x);else tally(x)}
   if(G)publish(G);
@@ -2537,7 +2544,8 @@ function draw(){
   if(G.step==='night'&&G.nord){const cr=curR(G),myT=mi>=0&&cr&&G.start[mi]===cr,done=mi>=0&&G.acts[mi]!=null;
     const bar=`<div class="wnord">${G.nord.map((r,k)=>`<span class="${k===G.ni?'on':k<G.ni?'dn':''}">${RE[r]} ${RN[r]}</span>`).join('<b>›</b>')}</div>`;
     const call=cr?`<div class="wcall"><div class="wce">${RE[cr]}</div><div><b>🎙️ 사회자: "${RN[cr]}, 눈을 뜨세요."</b><br>${NDO[cr]}</div></div>`:`<div class="wcall"><div class="wce">🌙</div><div><b>🎙️ 사회자: "모두 눈을 감으세요."</b><br>사회자가 부르는 역할만 차례대로 눈을 뜨고 패드를 봐요.</div></div>`;
-    let me='';if(mi>=0){if(!cr)me=S.show?'':'<p>지금 위의 내 카드를 눌러 몰래 확인해 두세요.</p>';else if(myT&&!done)me=S.show?nightUI(G,mi):'<p><b>내 차례예요!</b> 위의 내 카드를 눌러서 할 일을 해요.</p>';else if(myT)me='<p>다 했어요. 이제 눈을 감아요. 😴</p>';else me='<p>내 차례가 아니에요. 눈을 감고 기다려요. 😴</p>'}
+    let me='';if(mi>=0){if(!cr)me=S.show?'':'<p>지금 위의 내 카드를 눌러 몰래 확인해 두세요.</p>';else if(myT&&!done)me=S.show?nightUI(G,mi):'<p><b>내 차례예요!</b> 위의 내 카드를 눌러서 할 일을 해요.</p>';else if(myT&&G.peek&&G.peek[mi]&&!(G.seen&&G.seen[mi]))me=`<div class="wpeek"><div class="sm">🔎 내가 알게 된 것 (친구가 못 보게!)</div>${G.peek[mi].length?G.peek[mi].map(t=>`<b>${esc(t)}</b>`).join(''):'<b>새로 알게 된 건 없어요.</b>'}<p class="sm">천천히 보고 기억해 두세요. 다 봤으면 눌러요.</p><button class="go" id="wSeen">다 봤어요, 눈 감을게요</button></div>`;
+    else if(myT)me='<p>다 했어요. 이제 눈을 감아요. 😴</p>';else me='<p>내 차례가 아니에요. 눈을 감고 기다려요. 😴</p>'}
     body=`<div class="wbox"><h2>🌙 밤이에요</h2>${bar}${call}${me}${mi<0?`<div class="wtab">${G.pl.map((p,i)=>`<div>${esc(p.nm)} · ${RN[G.start[i]]} ${G.acts[i]!=null?'✔':''}</div>`).join('')}<div class="sm">가운데: ${G.center0.map(r=>RN[r]).join(', ')}</div></div>`:''}</div>`}
   else if(G.step==='night'){const n=Object.keys(G.acts).length,done=mi>=0&&G.acts[mi]!=null;
     body=`<div class="wbox"><h2>🌙 밤이에요. 모두 눈을 감고…</h2>${mi>=0&&!done?(S.show?nightUI(G,mi):'<p>먼저 위의 내 카드를 눌러서 확인해요.</p>'):mi>=0?'<p>다 했어요. 아침을 기다려요… 😴</p>':''}${mi<0?`<div class="wtab">${G.pl.map((p,i)=>`<div>${esc(p.nm)} · ${RN[G.start[i]]} ${G.acts[i]!=null?'✔':'…'}</div>`).join('')}<div class="sm">가운데: ${G.center0.map(r=>RN[r]).join(', ')}</div></div>`:''}<p class="sm">끝낸 사람 ${n} / ${G.pl.length}</p></div>`}
@@ -2561,6 +2569,7 @@ $('ww').addEventListener('click',e=>{
     <p style="font-size:16px;color:#6b5a3a">밤에는 늑대인간 → 예언자 → 도둑 → 말썽쟁이 → 잠결이 → 올빼미 순서로 일이 일어나요. 그래서 도둑이나 말썽쟁이 때문에 아침에 내 카드가 바뀌어 있을 수 있어요. 가운데 3장에 늑대가 숨어 있을 수도 있어요!</p>`);return}
   const how=e.target.closest('[data-how]');if(how){S.how=how.dataset.how;S.sel=[];draw();return}
   const pc=e.target.closest('[data-p],[data-c]');if(pc){const x=+(pc.dataset.p??pc.dataset.c),max=+pc.dataset.max;S.sel=S.sel.includes(x)?S.sel.filter(y=>y!==x):[...S.sel,x].slice(-max);draw();return}
+  if(e.target.closest('#wSeen')){intent({sn:G.gid+':'+G.ni});return}
   if(e.target.closest('#wNoSwap')){intent({a:{k:key(G),v:{p:-1}}});return}
   if(e.target.closest('#wOk')&&S.pendingV){intent({a:{k:key(G),v:S.pendingV}});return}
   const vb=e.target.closest('[data-v]');if(vb){S.sel=[+vb.dataset.v];draw();return}
