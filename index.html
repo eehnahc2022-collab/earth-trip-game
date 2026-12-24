@@ -2297,6 +2297,14 @@ $('mf').addEventListener('click',e=>{
 .wrole.hide{filter:blur(14px)}
 .wrole.wolf{background:#ffd2d2}
 .wppl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wnord{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;font-size:15px}
+.wnord span{padding:3px 9px;border-radius:999px;background:#ffffff22;border:2px solid #ffffff44;opacity:.75}
+.wnord span.dn{opacity:.4;text-decoration:line-through}
+.wnord span.on{background:#ffcf33;color:#22201c;border-color:#22201c;opacity:1;font-weight:700;animation:wpul 1.2s infinite}
+.wnord b{opacity:.5}
+@keyframes wpul{50%{transform:scale(1.08)}}
+.wcall{display:flex;gap:12px;align-items:center;background:#fff8e6;color:#22201c;border:3px solid var(--line);border-radius:16px;padding:10px 16px;max-width:640px;text-align:left;font-size:18px;line-height:1.45}
+.wcall .wce{font-size:46px}
 .wppl button{min-height:56px;font-size:19px}
 .wppl button.sel{background:#ffcf33!important}
 .wppl span{background:var(--mid);color:var(--ink);border:3px solid var(--line);border-radius:999px;padding:4px 14px;font-size:17px}
@@ -2392,9 +2400,11 @@ function keep(){const b=bestG();if(S.net&&S.G&&typeof S.G.v==='number'&&(!b||b.v
 const amHost=()=>{const m=members();return m.length&&m[0].me};
 function publish(G){G.v=(S.G?S.G.v:0)+1;S.G=G;setMine({W:G});narrate(G);draw()}
 function narr(...ks){const ms=members();const n=ms.find(m=>m.sp)||ms[0];if(n&&n.me&&window.NARR)NARR(ks)}
-function narrate(G){if(!G||G.ph!=='play'){S.ns='';return}const sig=G.gid+':'+G.step;if(sig===S.ns)return;const first=!S.ns;S.ns=sig;if(first&&G.step!=='night')return;
-  if(G.step==='night')narr('w_night');else if(G.step==='day')narr('w_day');else if(G.step==='vote')narr('w_vote');else if(G.step==='end')narr(G.res.win==='wolf'?'w_win_w':'w_win_v')}
+function narrate(G){if(!G||G.ph!=='play'){S.ns='';return}const sig=G.gid+':'+G.step+(G.step==='night'?':'+G.ni:'');if(sig===S.ns)return;const first=!S.ns;S.ns=sig;if(first&&G.step!=='night')return;
+  if(G.step==='night'){if(!G.nord)narr('w_night');else if(G.ni<0)narr('w_n1');else narr(...(G.ni>0?['w_close']:[]),'w_r_'+G.nord[G.ni])}
+  else if(G.step==='day')narr(...(G.nord?['w_close']:[]),'w_day');else if(G.step==='vote')narr('w_vote');else if(G.step==='end')narr(G.res.win==='wolf'?'w_win_w':'w_win_v')}
 function intent(p){setMine({wi:Object.assign({},S.mine.wi||{},p)});onState()}
+setInterval(()=>{if(S.on&&S.G&&S.G.ph==='play'&&S.G.step==='night')host()},1000);
 window.wolfEnter=(net,nm,sp,rm)=>{S.on=true;S.net=net;S.rm=rm;S.G=null;S.mine={};document.querySelector('h1').textContent='하룻밤 늑대 마을';setMine({pid,nm,sp:sp?1:0,j:Date.now(),wi:{}});net.onPeers(()=>{onState();keep()},()=>{});$('ww').hidden=false;onState()};
 window.wolfLeave=()=>{NOTE.hide();document.querySelector('h1').textContent='모여라 보드게임방';S.on=false;S.net=null;S.G=null;S.mine={};$('ww').hidden=true;$('ww').classList.remove('night')};
 window.wolfAgain=()=>{if(amHost()&&S.G&&S.G.ph!=='lobby')publish({ph:'lobby'})};
@@ -2402,7 +2412,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function deck(n){const d=['wolf','wolf','seer','robber','trouble'];if(n>=4)d.push('drunk');if(n>=5)d.push('owl');while(d.length<n+3)d.push('villager');return d}
 function newGame(ms){
   const d=deck(ms.length);for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
-  return{ph:'play',gid:Math.random().toString(36).slice(2,8),pl:ms.map(m=>({id:m.pid,nm:m.nm})),start:d.slice(0,ms.length),center0:d.slice(ms.length),step:'night',acts:{},info:{},votes:{},fin:null,cen:null,res:null};
+  return{ph:'play',gid:Math.random().toString(36).slice(2,8),pl:ms.map(m=>({id:m.pid,nm:m.nm})),start:d.slice(0,ms.length),center0:d.slice(ms.length),step:'night',nord:NORD.filter(r=>d.includes(r)),ni:-1,nt:Date.now(),nmin:6500,acts:{},info:{},votes:{},fin:null,cen:null,res:null};
 }
 const key=G=>G.gid+':'+G.step;
 function validAct(G,i,a){const r=G.start[i],n=G.pl.length,P=x=>Number.isInteger(x)&&x>=0&&x<n&&x!==i,Cc=x=>Number.isInteger(x)&&x>=0&&x<3;if(!a||typeof a!=='object')return false;
@@ -2411,6 +2421,17 @@ function validAct(G,i,a){const r=G.start[i],n=G.pl.length,P=x=>Number.isInteger(
   if(r==='robber')return a.p===-1||P(a.p);
   if(r==='trouble')return Array.isArray(a.p)&&a.p.length===2&&a.p.every(P)&&a.p[0]!==a.p[1];
   if(r==='drunk')return Cc(a.c);
+  return true}
+const NORD=['wolf','seer','robber','trouble','drunk','owl'];
+const NDO={wolf:'늑대인간끼리 서로 확인해요. 혼자라면 가운데 카드 1장을 봐요.',seer:'친구 1명의 카드나 가운데 카드 2장을 몰래 봐요.',robber:'친구 1명과 카드를 바꾸고 새 카드를 봐요.',trouble:'다른 두 친구의 카드를 보지 않고 서로 바꿔요.',drunk:'내 카드를 가운데 카드 1장과 보지 않고 바꿔요.',owl:'밤이 끝나기 전에 내 카드를 다시 확인해요.'};
+const curR=G=>G.nord&&G.ni>=0?G.nord[G.ni]:null;
+function nightStep(G,here){ // returns true if G changed
+  if(!G.nord)return false;const now=Date.now(),el=now-G.nt;
+  if(G.ni<0){if(el>=8000){G.ni=0;G.nt=now;G.nmin=8000+rnd(4000);return true}return false}
+  const r=G.nord[G.ni],act=G.pl.map((p,i)=>i).filter(i=>G.start[i]===r&&here.has(G.pl[i].id));
+  if(el<G.nmin||!act.every(i=>G.acts[i]!=null))return false;
+  G.ni++;G.nt=now;G.nmin=8000+rnd(4000);
+  if(G.ni>=G.nord.length){G.pl.forEach((p,i)=>{if(G.acts[i]==null)G.acts[i]={}});resolve(G)}
   return true}
 function resolve(G){
   const cards=G.start.slice(),cen=G.center0.slice(),info={},N=i=>G.pl[i].nm,add=(i,t)=>(info[i]=info[i]||[]).push(t);
@@ -2434,10 +2455,12 @@ function tally(G){
 function host(){
   if(!amHost()||!S.G||S.G.ph!=='play')return;const G0=S.G;if(G0.step!=='night'&&G0.step!=='vote')return;
   let G=null;const W=()=>G||(G=clone(G0));const ms=members(),here=new Set(ms.map(m=>m.pid)),k=key(G0),box=G0.step==='night'?'acts':'votes';
-  G0.pl.forEach((p,i)=>{if(isBot(p)&&G0[box][i]==null){const x=W();x[box][i]=box==='acts'?botAct(x,i):botVote(x,i)}});
+  const cr=curR(G0),nOK=i=>!G0.nord||(G0.start[i]===cr);
+  G0.pl.forEach((p,i)=>{if(isBot(p)&&G0[box][i]==null){if(box==='acts'){if(!nOK(i)||(G0.nord&&Date.now()-G0.nt<3000+rnd(2500)))return}const x=W();x[box][i]=box==='acts'?botAct(x,i):botVote(x,i)}});
   for(const m of ms){const li=m.pr.wi;if(!li||!li.a||li.a.k!==k)continue;const i=G0.pl.findIndex(p=>p.id===m.pid);if(i<0)continue;if(G0[box][i]!=null||(G&&G[box][i]!=null))continue;
-    if(box==='acts'){if(validAct(G0,i,li.a.v))W().acts[i]=li.a.v}else{const t=li.a.v;if(Number.isInteger(t)&&t>=-1&&t<G0.pl.length&&t!==i)W().votes[i]=t}}
-  const g=G||G0;if(g.pl.every((p,i)=>!here.has(p.id)||g[box][i]!=null)){const x=W();if(box==='acts')resolve(x);else tally(x)}
+    if(box==='acts'){if(nOK(i)&&validAct(G0,i,li.a.v))W().acts[i]=li.a.v}else{const t=li.a.v;if(Number.isInteger(t)&&t>=-1&&t<G0.pl.length&&t!==i)W().votes[i]=t}}
+  const g=G||G0;if(box==='acts'&&g.nord){const t=clone(g);if(nightStep(t,here))G=t}
+  else if(g.pl.every((p,i)=>!here.has(p.id)||g[box][i]!=null)){const x=W();if(box==='acts')resolve(x);else tally(x)}
   if(G)publish(G);
 }
 function onState(){if(!S.on)return;const g=bestG();if(g&&(!S.G||g.v>=S.G.v)){if(S.G&&(g.gid!==S.G.gid||g.step!==S.G.step)){S.sel=[];S.how='p'}if(S.G&&g.gid!==S.G.gid)S.show=false;S.G=g}host();narrate(S.G);draw()}
@@ -2475,7 +2498,12 @@ function draw(){
   let card='';
   if(mi>=0){const r=G.start[mi];card=`<div class="wbox"><div class="wrole ${r==='wolf'?'wolf':''} ${S.show?'':'hide'}" id="wRole"><span class="sm">밤에 받은 내 카드</span><b>${RE[r]} ${RN[r]}</b><span class="sm">${RD[r]}</span></div><p class="sm">${S.show?'다 봤으면 눌러서 가려요.':'눌러서 내 카드 보기 (친구가 못 보게!)'}</p>${G.info[mi]&&S.show?G.info[mi].map(t=>`<div class="winfo">${esc(t)}</div>`).join(''):''}</div>`}
   let body='';
-  if(G.step==='night'){const n=Object.keys(G.acts).length,done=mi>=0&&G.acts[mi]!=null;
+  if(G.step==='night'&&G.nord){const cr=curR(G),myT=mi>=0&&cr&&G.start[mi]===cr,done=mi>=0&&G.acts[mi]!=null;
+    const bar=`<div class="wnord">${G.nord.map((r,k)=>`<span class="${k===G.ni?'on':k<G.ni?'dn':''}">${RE[r]} ${RN[r]}</span>`).join('<b>›</b>')}</div>`;
+    const call=cr?`<div class="wcall"><div class="wce">${RE[cr]}</div><div><b>🎙️ 사회자: "${RN[cr]}, 눈을 뜨세요."</b><br>${NDO[cr]}</div></div>`:`<div class="wcall"><div class="wce">🌙</div><div><b>🎙️ 사회자: "모두 눈을 감으세요."</b><br>사회자가 부르는 역할만 차례대로 눈을 뜨고 패드를 봐요.</div></div>`;
+    let me='';if(mi>=0){if(!cr)me=S.show?'':'<p>지금 위의 내 카드를 눌러 몰래 확인해 두세요.</p>';else if(myT&&!done)me=S.show?nightUI(G,mi):'<p><b>내 차례예요!</b> 위의 내 카드를 눌러서 할 일을 해요.</p>';else if(myT)me='<p>다 했어요. 이제 눈을 감아요. 😴</p>';else me='<p>내 차례가 아니에요. 눈을 감고 기다려요. 😴</p>'}
+    body=`<div class="wbox"><h2>🌙 밤이에요</h2>${bar}${call}${me}${mi<0?`<div class="wtab">${G.pl.map((p,i)=>`<div>${esc(p.nm)} · ${RN[G.start[i]]} ${G.acts[i]!=null?'✔':''}</div>`).join('')}<div class="sm">가운데: ${G.center0.map(r=>RN[r]).join(', ')}</div></div>`:''}</div>`}
+  else if(G.step==='night'){const n=Object.keys(G.acts).length,done=mi>=0&&G.acts[mi]!=null;
     body=`<div class="wbox"><h2>🌙 밤이에요. 모두 눈을 감고…</h2>${mi>=0&&!done?(S.show?nightUI(G,mi):'<p>먼저 위의 내 카드를 눌러서 확인해요.</p>'):mi>=0?'<p>다 했어요. 아침을 기다려요… 😴</p>':''}${mi<0?`<div class="wtab">${G.pl.map((p,i)=>`<div>${esc(p.nm)} · ${RN[G.start[i]]} ${G.acts[i]!=null?'✔':'…'}</div>`).join('')}<div class="sm">가운데: ${G.center0.map(r=>RN[r]).join(', ')}</div></div>`:''}<p class="sm">끝낸 사람 ${n} / ${G.pl.length}</p></div>`}
   else if(G.step==='day'){
     body=`<div class="wbox"><h2>☀️ 아침이에요!</h2>${(G.say||[]).length?`<div style="display:grid;gap:6px;width:100%;max-width:640px">${G.say.map(x=>`<div style="background:#eef6ff;color:#22201c;border:3px solid var(--line);border-radius:14px;padding:6px 12px;font-size:17px;text-align:left">🤖 ${esc(G.pl[x.i].nm)}: ${esc(x.t)}</div>`).join('')}</div>`:''}<p>위의 내 카드를 눌러 밤에 알게 된 것을 확인하고, 누가 늑대인간인지 이야기해요.</p><p class="sm">늑대인간은 거짓말을 해도 돼요. 카드가 밤사이 바뀌었을 수도 있어요!</p>${mi<0?`<div class="wtab">${G.pl.map((p,i)=>`<div>${esc(p.nm)} · 처음 ${RN[G.start[i]]} → 지금 ${RN[G.fin[i]]}</div>`).join('')}</div>`:''}${amHost()?'<button class="go" id="wVoteGo">이야기 끝, 투표하기</button>':'<p class="sm">이야기가 끝나면 처음 들어온 사람이 투표를 시작해요.</p>'}</div>`}
